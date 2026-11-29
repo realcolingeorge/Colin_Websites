@@ -1,0 +1,13 @@
+Brain surface and MRI slices
+  Derived from the ICBM 2009a Nonlinear Symmetric template (via nilearn's bundled copy).
+  Copyright (C) 1993-2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute,
+  McGill University. Permission to use, copy, modify, and distribute this software and its documentation for
+  any purpose and without fee is hereby granted, provided that the above copyright notice appear in all copies.
+  The authors and McGill University make no representations about the suitability of this software for any
+  purpose. It is provided "as is" without express or implied warranty.
+  References: Fonov et al., NeuroImage 54(1):313-327, 2011; Fonov et al., NeuroImage 47 (Suppl 1):S102, 2009.
+
+meshoptimizer decoder (assets/vendor/meshopt_decoder.js)
+  MIT License, Copyright (c) 2016-2026 Arseny Kapoulkine.
+
+Region coordinates (assets/regions.js) are approximate MNI locations chosen for this site, not an atlas.

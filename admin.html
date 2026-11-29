@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Site editor</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230e1622'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%237cc4ff' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23ffb35c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/css/admin.css">
+</head>
+<body>
+<header class="bar">
+  <div class="bar-left">
+    <span class="logo" aria-hidden="true"></span>
+    <strong>Site editor</strong>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="pins">Pins</button>
+      <button role="tab" data-tab="links">Links</button>
+      <button role="tab" data-tab="look">Look</button>
+      <button role="tab" data-tab="site">Site info</button>
+      <button role="tab" data-tab="publish">Publish</button>
+    </nav>
+  </div>
+  <div class="bar-right">
+    <span class="status" id="status"></span>
+    <button class="btn ghost" id="connect" type="button"></button>
+    <button class="btn primary" id="save" type="button" disabled>Save</button>
+  </div>
+</header>
+
+<div class="banner" id="banner" hidden></div>
+
+<main class="layout">
+  <aside class="side" id="side"></aside>
+  <section class="editor" id="editor"></section>
+  <section class="preview" id="preview">
+    <div class="preview-bar">
+      <span class="mono">Live preview</span>
+      <div class="seg" id="device">
+        <button type="button" data-d="desktop" class="on">Desktop</button>
+        <button type="button" data-d="mobile">Phone</button>
+      </div>
+      <button class="btn ghost small" id="reload" type="button" title="Reload preview">↻</button>
+    </div>
+    <div class="frame-wrap"><iframe id="frame" title="Preview of your site" src="index.html?preview"></iframe></div>
+  </section>
+</main>
+
+<dialog id="dialog"><form method="dialog"><div class="dlg-body"></div><div class="dlg-actions"></div></form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="content/content.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/regions.js"></script>
+<script src="assets/vendor/meshopt_decoder.js"></script>
+<script src="assets/brain-data.js"></script>
+<script src="assets/js/brain.js"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>

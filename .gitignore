@@ -1,0 +1,11 @@
+# Mac clutter
+.DS_Store
+# Editor backups stay on your computer (they are not published)
+content/backups/
+# In content/images only the editor's compressed .webp copies are published.
+# Original photos you drop in there yourself (JPG, HEIC...) stay on your computer.
+content/images/*
+!content/images/*.webp
+!content/images/.gitkeep
+# A folder for original photos, if you keep one here
+PHOTOS/
