@@ -95,10 +95,11 @@
     }
     return null;
   }
-  async function connect() {
+  async function connect(o) {
     if (!FS) return noFS();
     if (A.pendingDir) {
-      try { if ((await A.pendingDir.requestPermission({ mode: 'readwrite' })) === 'granted') { await useDir(A.pendingDir); return; } } catch (e) {}
+      try { if ((await A.pendingDir.requestPermission({ mode: 'readwrite' })) === 'granted' && (await useDir(A.pendingDir, o))) return; } catch (e) {}
+      A.pendingDir = null;
     }
     try {
       const picked = await window.showDirectoryPicker({ id: 'cg-site', mode: 'readwrite' });
@@ -106,20 +107,24 @@
       if (!dir) {
         const k = await ask('That’s not the website folder', [h('p', null, `You picked “${picked.name}”. Pick the folder named `, h('b', null, 'website'), ' instead: the one that has admin.html and index.html inside (on your Desktop, in Colin_Personal_Website).'),
           h('p', null, 'You don’t choose photos here. After connecting, add each photo from the picture box on a pin, link or the Look tab.')], ['Cancel', 'Try again']);
-        if (k === 1) return connect();
+        if (k === 1) return connect(o);
         return;
       }
-      await useDir(dir);
+      await useDir(dir, o);
     } catch (e) { if (e.name !== 'AbortError') toast(e.message, true); }
   }
-  async function useDir(dir) {
+  async function useDir(dir, o) {
+    o = o || {};
+    // a remembered folder that has since been moved or renamed no longer works
+    if (!(await exists(dir, 'content/content.js'))) { A.dir = null; A.pendingDir = null; renderBar(); toast('That folder has moved. Choose the website folder again (the one with admin.html inside).', true); return false; }
     A.dir = dir; A.pendingDir = null;
     await idb.set('dir', dir);
     const disk = parseContent(await readText(dir, 'content/content.js'));
     if (disk) {
       const dj = json(CG.normalize(disk));
       if (dj !== json(A.c)) {
-        if (isDirty()) {
+        if (isDirty() && o.keep) { /* reconnecting after a move: keep what's open */ }
+        else if (isDirty()) {
           const k = await ask('Your folder has a different version', 'The folder you connected has its own saved content. Keep the edits you have open here, or load the folder’s version?', ['Keep my edits', 'Load from folder']);
           if (k === 1) loadContent(disk, true);
         } else loadContent(disk, true);
@@ -128,6 +133,7 @@
     }
     renderBar(); renderAll();
     toast('Connected to “' + dir.name + '”. Save writes straight into it.');
+    return true;
   }
   async function restoreDir() {
     if (!FS) return;
@@ -135,6 +141,7 @@
     if (!dir) return;
     try {
       const perm = await dir.queryPermission({ mode: 'readwrite' });
+      if (!(await exists(dir, 'content/content.js'))) return;   // moved since last time: start unconnected
       if (perm === 'granted') await useDir(dir); else { A.pendingDir = dir; renderBar(); }
     } catch (e) {}
   }
@@ -165,7 +172,18 @@
       try { localStorage.removeItem(DRAFT); } catch (e) {}
       renderBar(); renderSide();
       toast('Saved to your folder.');
-    } catch (e) { toast('Couldn’t save: ' + e.message, true); }
+    } catch (e) {
+      if (e && (e.name === 'NotFoundError' || /could not be found/i.test(e.message || ''))) return folderMoved();
+      toast('Couldn’t save: ' + e.message, true);
+    }
+  }
+  async function folderMoved() {
+    A.dir = null; renderBar();
+    const k = await ask('Your website folder moved', [h('p', null, 'The editor was connected to a folder that isn’t there anymore (it was moved or renamed). Your edits are safe; nothing was lost.'),
+      h('p', null, 'Choose the website folder again, the one with admin.html inside, and the editor will save straight away.')], ['Cancel', 'Choose folder']);
+    if (k !== 1) return;
+    await connect({ keep: true });
+    if (A.dir) save();
   }
   function download() {
     const a = h('a', { href: URL.createObjectURL(new Blob([serialize(A.c)], { type: 'text/javascript' })), download: 'content.js' });

@@ -4,12 +4,12 @@ window.SITE_CONTENT = {
   "site": {
     "name": "Colin George",
     "tagline": "Neuroscience & Electrical Engineering · Yale '28",
-    "intro": "Scroll to scan through my brain. Every pin is something I have done, placed where that kind of thinking happens.",
+    "intro": "Scroll to scan through the enigmatic corners of my brain. Every pin is something I have done, placed where that kind of thinking happens.",
     "about": "I am a current junior at Yale University studying neuroscience and electrical engineering, with a certificate in quantum science and engineering. In the future, I hope to become a doctor with extensive technical skills that will allow me to push the envelope of research and/or medtech.\n\nMy research reflects my interest in how brain activity and cognitive functions are shaped by physiological function and metabolic state in real-world environments, with a particular focus on temporal dynamics. I am also interested in the construction and implementation of AI models in novel scenarios.\n\nBeyond Yale, I am an avid runner, climber, guitarist, traveler, writer, and aspiring Renaissance man. ",
     "aboutImage": "content/images/dsc-5170-j0mj.webp",
     "footer": "© 2026 Colin George",
     "description": "Colin George: neuroscience and electrical engineering at Yale, and future doctor. Explore more about Colin by scanning through his brain.",
-    "url": "",
+    "url": "https://realcolingeorge.github.io/Colin_Websites/",
     "shareImage": ""
   },
   "theme": {
@@ -77,7 +77,7 @@ window.SITE_CONTENT = {
           "image": ""
         }
       ],
-      "color": "",
+      "color": "#7cc4ff",
       "hidden": false,
       "added": "2026-11-28T22:00:00.000Z"
     },
@@ -95,7 +95,7 @@ window.SITE_CONTENT = {
       "panelImage": "",
       "description": "**Machine-Learning Engineer and Neurotechnology Assessment and Strategic Approaches Fellow** · UCD, Dublin, Ireland\n\nA hybrid eight-week internship with two projects:\n\n- A comprehensive competitor analysis of the HDx Cognition product, with implementation strategies for US growth.\n- A project I headed: building a neural network on iTremor ocular microtremor data (which reflects brainstem activity) to identify, and predict earlier, whether patients have multiple sclerosis (MS).",
       "links": [],
-      "color": "",
+      "color": "#2acbb0",
       "hidden": false,
       "added": "2026-11-28T22:00:00.000Z"
     },
@@ -113,7 +113,7 @@ window.SITE_CONTENT = {
       "panelImage": "",
       "description": "**MIND Fellow and Researcher** · Medical University of South Carolina, Charleston, SC\n\nAn eight-week fellowship under Dr. Rowland's mentorship: a personal research project plus exploratory shadowing across many neuroscience departments and procedures.\n\nMy project, which is in the publishing process, used a novel combination of white matter metrics derived from MUSC's large database of DTI/DKI scans to build a prognosis tool for glioblastoma (GBM) and earlier grades of the tumor.",
       "links": [],
-      "color": "",
+      "color": "#7cc4ff",
       "hidden": false,
       "added": "2026-11-28T22:00:00.000Z"
     },
@@ -131,7 +131,7 @@ window.SITE_CONTENT = {
       "panelImage": "",
       "description": "**AI and Remote Healthcare Research Fellow** · Kodiak, AK\n\n- Developed and implemented remote-specific technologies like FSDs, PERS and AI software meant to address healthcare access gaps.\n- Worked closely with the Medicare and Medicaid reimbursement process for many disabled individuals to understand the friction points.\n- Included a three-week trip to Palo Alto and Kodiak, AK.",
       "links": [],
-      "color": "",
+      "color": "#e55c2e",
       "hidden": false,
       "added": "2026-11-28T22:00:00.000Z"
     },
@@ -149,7 +149,7 @@ window.SITE_CONTENT = {
       "panelImage": "",
       "description": "**Neurology Student Researcher** · Yale Department of Neurology, New Haven, CT\n\nHeaded a team in Dr. Quraishi's lab, using 10 years of Yale Neurology patients' MRIs and EEGs to do neurocomputational analysis that colocalizes the brain region(s) responsible for GPDs (generalized periodic discharges) that lead to epileptic seizures.",
       "links": [],
-      "color": "",
+      "color": "#7cc4ff",
       "hidden": false,
       "added": "2026-11-28T22:00:00.000Z"
     },
@@ -185,7 +185,7 @@ window.SITE_CONTENT = {
       "panelImage": "",
       "description": "**Adult Cardiac Researcher** · Medical University of South Carolina, Charleston, SC\n\nWorked in Dr. Jones's lab, attempting to capture the in vitro acceptance of BMM macrophage EVs into aortic fibroblast cells using fluorescence and confocal microscopy.\n\nWon the VA's **Young Investigator Award** for my presentation at MUSC Research Day.",
       "links": [],
-      "color": "",
+      "color": "#7cc4ff",
       "hidden": false,
       "added": "2026-11-28T22:00:00.000Z"
     },
@@ -263,7 +263,7 @@ window.SITE_CONTENT = {
       "panelImage": "",
       "description": "**BS in Neuroscience and Electrical Engineering** · Quantum Science and Engineering Certificate\n\nYale University, New Haven, CT. Graduating May 2028.",
       "links": [],
-      "color": "",
+      "color": "#3357e6",
       "hidden": false,
       "added": "2026-11-28T22:00:00.000Z"
     },
@@ -299,7 +299,7 @@ window.SITE_CONTENT = {
       "panelImage": "",
       "description": "**Pediatric Impact Researcher** · Output Sports, Dublin, Ireland\n\nA months-long research project studying the relationship between running-related injuries and mileage in a cohort of 20 male high school runners, using Output Sports' analysis software and a velocity/angle-based sensor.",
       "links": [],
-      "color": "",
+      "color": "#7cc4ff",
       "hidden": false,
       "added": "2026-11-28T22:00:00.000Z"
     },
@@ -307,7 +307,11 @@ window.SITE_CONTENT = {
       "id": "pin-amhs",
       "region": "caudate",
       "side": "l",
-      "pos": null,
+      "pos": [
+        -13,
+        -19.25,
+        10
+      ],
       "title": "Academic Magnet High School",
       "date": "2019-08",
       "end": "2024-06",
@@ -317,7 +321,7 @@ window.SITE_CONTENT = {
       "panelImage": "",
       "description": "Academic Magnet High School, North Charleston, SC.\n\n- National Merit Scholar\n- Coca-Cola Scholars Foundation Semifinalist\n- Renaissance Award\n- Heart of the Lion Award\n\nHeld leadership positions and won awards in Academic World Quest, Science Olympiad, Biolympiad, Mock Trial, National Honor Society, National English Honor Society and Rho Kappa.",
       "links": [],
-      "color": "",
+      "color": "#1eae3b",
       "hidden": false,
       "added": "2026-11-28T22:00:00.000Z"
     },
@@ -369,7 +373,7 @@ window.SITE_CONTENT = {
       "imageAlt": "",
       "gallery": [],
       "panelImage": "",
-      "description": "I wrote a 200-page collection of poetry entitled: \"What the Fuck is an Irish Redneck Hooiser\"",
+      "description": "I wrote a 200-page collection of poetry entitled: \"What is an Irish Redneck Hooiser\"",
       "links": [],
       "color": "",
       "hidden": false,
@@ -388,7 +392,13 @@ window.SITE_CONTENT = {
       "gallery": [],
       "panelImage": "",
       "description": "An avid runner, training for a marathon with Yale Club Running.\n\n- Marathon: 3:24:23\n- Half marathon: 1:20:29\n- 5K: 16:58\n- 800 m: 2:01",
-      "links": [],
+      "links": [
+        {
+          "label": "Strava",
+          "url": "https://www.strava.com/athletes/68637832",
+          "image": ""
+        }
+      ],
       "color": "",
       "hidden": false,
       "added": "2026-11-28T22:00:00.000Z"
@@ -439,7 +449,12 @@ window.SITE_CONTENT = {
       "end": "2025-08",
       "image": "",
       "imageAlt": "",
-      "gallery": [],
+      "gallery": [
+        {
+          "src": "content/images/img-5424-tkb6.webp",
+          "alt": ""
+        }
+      ],
       "panelImage": "",
       "description": "**Server** · King Street Grille, Mount Pleasant, SC\n\nDeveloped interpersonal communication skills and sales strategy; multitasking over long shifts and building relationships with customers to create a fun, welcoming environment.",
       "links": [],
@@ -453,8 +468,8 @@ window.SITE_CONTENT = {
       "side": "l",
       "pos": null,
       "title": "Blue Sky Endurance: Sales Associate & Bike Technician",
-      "date": "",
-      "end": "",
+      "date": "2023-12",
+      "end": "2024-08",
       "image": "",
       "imageAlt": "",
       "gallery": [],
