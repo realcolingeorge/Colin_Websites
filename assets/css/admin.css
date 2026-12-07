@@ -145,7 +145,8 @@ input.big { font-size: 16px; font-weight: 500; padding: 10px 12px; }
 .pic .pic-bar { display: flex; gap: 8px; align-items: center; padding: 8px; }
 .pic .pic-bar .hint { margin-right: auto; }
 
-.links-ed .link-row { display: grid; grid-template-columns: 34px 0.8fr 1.4fr auto; gap: 8px; margin-bottom: 8px; align-items: center; }
+.links-ed .link-row { display: grid; grid-template-columns: 34px 0.8fr 1.4fr auto auto; gap: 8px; margin-bottom: 8px; align-items: center; }
+.btn.icon-attach { width: 34px; height: 34px; padding: 0; font-size: 14px; }
 .thumb { position: relative; width: 34px; height: 34px; border-radius: 8px; border: 1.5px dashed var(--line2); display: grid; place-items: center; color: var(--muted); cursor: pointer; overflow: hidden; background: var(--bg); transition: border-color .15s; }
 .thumb:hover, .thumb.over { border-color: var(--accent); color: var(--accent); }
 .thumb.has { border: 1px solid var(--line2); }

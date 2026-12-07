@@ -326,9 +326,15 @@
     p.classList.toggle('has-img', !!src);
     $('.panel-img').style.backgroundImage = src ? `url("${src}")` : '';
   }
-  function scanOrder() {
-    const ax = CG.AXES[S.axis];
-    return S.pins.slice().sort((a, b) => ax.sign * (CG.pinPos(b)[ax.idx] - CG.pinPos(a)[ax.idx]));
+  /* newest first by start date; ongoing items break ties; undated ones go last */
+  function timeOrder() {
+    const start = (p) => CG.dateKey(p.date);
+    const end = (p) => (/^present$/i.test(p.end || '') ? 99999999 : CG.dateKey(p.end) || start(p) || 0);
+    return S.pins.slice().sort((a, b) => {
+      const ka = start(a), kb = start(b);
+      if (ka === null || kb === null) return ka === kb ? 0 : ka === null ? 1 : -1;
+      return kb - ka || end(b) - end(a) || a.title.localeCompare(b.title);
+    });
   }
   function renderPin(box, p) {
     if (!p) return;
@@ -372,7 +378,7 @@
       box.appendChild(lk);
     }
     // prev / next in scan order
-    const order = scanOrder(), i = order.findIndex((x) => x.id === p.id);
+    const order = timeOrder(), i = order.findIndex((x) => x.id === p.id);
     if (i >= 0 && order.length > 1) {
       const nav = el('div', 'p-nav');
       const prev = el('button', '', '← ' + esc(order[i - 1] ? order[i - 1].title : ''));
@@ -386,23 +392,15 @@
     }
   }
   function renderIndex(box) {
-    box.appendChild(el('div', '', `<span class="chip"><i style="background:var(--accent)"></i>${S.pins.length} pins</span><h2 class="p-title">Index</h2>`));
-    const groups = new Map();
-    S.pins.forEach((p) => {
-      const g = (CG.region(p.region) || { group: 'Other' }).group;
-      if (!groups.has(g)) groups.set(g, []);
-      groups.get(g).push(p);
-    });
-    const order = ['Frontal lobe', 'Parietal lobe', 'Temporal lobe', 'Occipital lobe', 'Deep structures', 'Cerebellum & brainstem', 'Other'];
-    [...groups.keys()].sort((a, b) => order.indexOf(a) - order.indexOf(b)).forEach((g) => {
-      const sec = el('div', 'ix-group'); sec.appendChild(el('h3', '', esc(g)));
-      groups.get(g).forEach((p) => {
-        const b = el('button', 'ix-item', `<i></i><span>${esc(p.title)}</span><small>${esc(CG.fmtDate(p.date))}</small>`);
-        b.type = 'button'; b.style.setProperty('--c', pinColor(p));
-        b.onclick = () => flyTo(p, true, true);
-        sec.appendChild(b);
-      });
-      box.appendChild(sec);
+    box.appendChild(el('div', '', `<span class="chip"><i style="background:var(--accent)"></i>${S.pins.length} pins · newest first</span><h2 class="p-title">Index</h2>`));
+    let group = null, sec = null;
+    timeOrder().forEach((p) => {
+      const g = CG.year(p.date) || 'More about me';
+      if (g !== group) { group = g; sec = el('div', 'ix-group'); sec.appendChild(el('h3', '', esc(g))); box.appendChild(sec); }
+      const b = el('button', 'ix-item', `<i></i><span>${esc(p.title)}</span><small>${esc(CG.fmtRange(p.date, p.end))}</small>`);
+      b.type = 'button'; b.style.setProperty('--c', pinColor(p));
+      b.onclick = () => flyTo(p, true, true);
+      sec.appendChild(b);
     });
   }
   /* a link as a pressable tile (picture on top) or card */
@@ -588,7 +586,7 @@
     f.appendChild(box);
   }
   function renderIndexInto(box) {
-    S.pins.forEach((p) => {
+    timeOrder().forEach((p) => {
       const d = el('div', 'ix-group');
       d.innerHTML = `<h3>${esc(CG.regionLabel(p))}${p.date ? ' · ' + esc(CG.fmtRange(p.date, p.end)) : ''}</h3><h2 class="p-title" style="font-size:26px">${esc(p.title)}</h2>${p.image ? `<img src="${esc(p.image)}" alt="" style="border-radius:12px;margin:12px 0;max-width:520px" loading="lazy">` : ''}<div class="rich" style="max-width:62ch">${CG.md(p.description)}</div>`;
       box.appendChild(d);

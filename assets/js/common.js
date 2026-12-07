@@ -174,6 +174,7 @@
     if (/^mailto:/i.test(u)) return u.slice(7).split('?')[0];
     if (/^tel:/i.test(u)) return u.slice(4);
     const m = /^https?:\/\/(?:www\.)?([^/?#]+)/i.exec(u);
+    if (/\.pdf($|[?#])/i.test(u)) return m ? m[1] + ' · PDF' : 'PDF';   // a document, not a website
     return m ? m[1] : u.replace(/^\.?\//, '');
   };
   CG.isExternal = (u) => !/^(mailto:|tel:|#)/i.test(String(u || ''));

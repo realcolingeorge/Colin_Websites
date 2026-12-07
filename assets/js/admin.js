@@ -291,7 +291,7 @@
   }
   const LOOK_SECTIONS = [['look-presets', 'Theme presets'], ['look-colours', 'Colours'], ['look-brain', 'Brain & slice'], ['look-bg', 'Page background'], ['look-panel', 'Side panel'], ['look-fx', 'Effects'], ['look-type', 'Typography'], ['look-scan', 'Scanning'], ['look-update', 'New-update banner']];
   const SITE_SECTIONS = [['site-basics', 'Name & intro'], ['site-about', 'About section'], ['site-share', 'Search & sharing']];
-  const PUB_SECTIONS = [['pub-check', 'Before you publish'], ['pub-steps', 'How to publish'], ['pub-backups', 'Backups'], ['pub-images', 'Pictures']];
+  const PUB_SECTIONS = [['pub-check', 'Before you publish'], ['pub-steps', 'How to publish'], ['pub-backups', 'Backups'], ['pub-images', 'Pictures'], ['pub-files', 'PDFs']];
   function sideAnchorsFill(s, secs) {
     s.append(h('div.side-head', null, h('h2', null, { look: 'Look', site: 'Site info', publish: 'Publish' }[A.tab])));
     const list = h('div.list');
@@ -406,13 +406,51 @@
       list.forEach((l, i) => box.append(h('div.link-row', null,
         linkThumb(l, draw),
         text(() => l.label, (v) => (l.label = v), { placeholder: 'Label' }),
-        text(() => l.url, (v) => (l.url = v.trim()), { placeholder: o.urlHint || 'https://…', spell: false }),
+        text(() => l.url, (v) => (l.url = v.trim()), { placeholder: o.urlHint || 'https://… or attach a PDF', spell: false }),
+        pdfButton((p) => { l.url = p; if (!l.label) l.label = prettyName(p); draw(); changed({ keepList: true }); }, { icon: true }),
         h('button.icon-btn', { type: 'button', title: 'Remove link', onclick: () => { list.splice(i, 1); draw(); changed({ keepList: true }); } }, '×'))));
       box.append(h('button.btn.small', { type: 'button', onclick: () => { list.push({ label: '', url: '', image: '' }); draw(); changed({ keepList: true }); } }, '+ Add link'));
     };
     draw();
     return box;
   }
+  /* PDFs: copied into content/files, and the link points at them */
+  async function addFile(file) {
+    if (!file) return null;
+    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { toast('That isn’t a PDF.', true); return null; }
+    if (!A.dir) {
+      if (!FS) { noFS(); return null; }
+      const k = await ask('Connect your website folder first', 'PDFs are saved into your website folder (content/files), so the editor needs access to it.', ['Cancel', 'Choose folder']);
+      if (k !== 1) return null;
+      await connect(); if (!A.dir) return null;
+    }
+    const mb = file.size / 1048576;
+    if (mb > 20) {
+      const k = await ask('That PDF is large', [h('p', null, `It’s ${mb.toFixed(0)} MB, so visitors download all of that when they open it, and GitHub refuses files over 100 MB.`),
+        h('p', null, 'To shrink it: open it in Preview → File → Export → Quartz Filter: Reduce File Size.')], ['Cancel', 'Use it anyway']);
+      if (k !== 1) return null;
+    }
+    let name = slug(file.name) + '.pdf';
+    if (await exists(A.dir, 'content/files/' + name)) {
+      const k = await ask(`Replace ${name}?`, 'A PDF with this name is already on your site. Replace it (handy for an updated CV: every link to it gets the new version), or keep both?', ['Keep both', 'Replace']);
+      if (k === -1) return null;
+      if (k === 0) name = slug(file.name) + '-' + rnd() + '.pdf';
+    }
+    try {
+      await writeFile(A.dir, 'content/files/' + name, file);
+      toast(`Attached ${name} (${mb < 1 ? Math.max(1, Math.round(file.size / 1024)) + ' KB' : mb.toFixed(1) + ' MB'}).`);
+      return 'content/files/' + name;
+    } catch (e) { toast('Couldn’t attach that PDF: ' + e.message, true); return null; }
+  }
+  const prettyName = (path) => path.split('/').pop().replace(/\.pdf$/i, '').replace(/-[a-z0-9]{4}$/, '').replace(/[-_]+/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+  /* a button that picks a PDF and hands back its path */
+  function pdfButton(onPath, o) {
+    o = o || {};
+    const input = h('input', { type: 'file', accept: 'application/pdf,.pdf', style: { position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer' } });
+    input.addEventListener('change', async () => { const p = await addFile(input.files[0]); input.value = ''; if (p) onPath(p); });
+    return h('label.btn.small' + (o.icon ? '.icon-attach' : ''), { title: 'Attach a PDF that opens when people press this link', style: { position: 'relative', overflow: 'hidden' } }, o.icon ? '📎' : '📎 Attach PDF', input);
+  }
+
   /* small square: click to give a link a picture (it then shows as a pressable card) */
   function linkThumb(l, redraw) {
     const input = h('input', { type: 'file', accept: 'image/*,.heic,.heif', style: { position: 'absolute', inset: 0, opacity: 0, cursor: 'pointer' } });
@@ -719,9 +757,12 @@
     wrap.append(h('div.step', null, h('h3', null, h('span.n', null, '1'), 'Picture to press', h('span.opt', null, 'optional')),
       picture(() => l.image, (v) => (l.image = v), 'link', { empty: 'Drop a picture or logo here' }), h('div.hint', { style: { marginTop: '6px' } }, 'Without a picture the tile shows the link’s first letter.')));
     wrap.append(h('div.step', null, h('h3', null, h('span.n', null, '2'), 'Label'), text(() => l.label, (v) => (l.label = v), { big: true, list: true, placeholder: 'e.g. LinkedIn' })));
+    const isPdf = /\.pdf($|[?#])/i.test(l.url || '');
     wrap.append(h('div.step', null, h('h3', null, h('span.n', null, '3'), 'Address'),
-      text(() => l.url, (v) => (l.url = v.trim()), { list: true, placeholder: 'https://…', spell: false }),
-      h('div.hint', { style: { marginTop: '6px' }, html: 'For email use <code>mailto:you@example.com</code>. For a CV, put the PDF in <code>content/files</code> and use <code>content/files/cv.pdf</code>. A link without an address stays hidden.' })));
+      h('div.row', null, text(() => l.url, (v) => (l.url = v.trim()), { list: true, placeholder: 'https://… or attach a PDF', spell: false }),
+        h('span.fit', null, pdfButton((p) => { l.url = p; if (!l.label || l.label === 'New link') l.label = prettyName(p); changed(); renderAll(); }))),
+      isPdf && !/^https?:/i.test(l.url) ? h('div.hint', { style: { marginTop: '6px' } }, `Opens ${l.url.split('/').pop()} from your site in a new tab. Attach a new version with the same name to replace it everywhere.`) : null,
+      h('div.hint', { style: { marginTop: '6px' }, html: 'A web address, <code>mailto:you@example.com</code> for email, or <b>Attach PDF</b> for a document (CV, poster, paper) that opens in the browser. A link without an address stays hidden.' })));
     wrap.append(h('div.step', null, h('h3', null, h('span.n', null, '4'), 'Caption', h('span.opt', null, 'optional')), text(() => l.caption, (v) => (l.caption = v), { placeholder: 'A few words under the label' })));
     wrap.append(h('div.foot-actions', null,
       h('button.btn.small', { type: 'button', disabled: i <= 0, onclick: () => move(-1) }, '↑ Move up'),
@@ -885,7 +926,9 @@
     wrap.append(bk);
     const im = h('div.step', { id: 'pub-images' }, h('h3', null, 'Pictures'), h('div.hint', null, A.dir ? 'Loading…' : 'Connect your folder to manage pictures.'));
     wrap.append(im);
-    if (A.dir) { fillBackups(bk); fillImages(im); }
+    const fl = h('div.step', { id: 'pub-files' }, h('h3', null, 'PDFs'), h('div.hint', null, A.dir ? 'Loading…' : 'Connect your folder to manage PDFs.'));
+    wrap.append(fl);
+    if (A.dir) { fillBackups(bk); fillImages(im); fillFiles(fl); }
     return wrap;
   }
   async function fillBackups(box) {
@@ -902,6 +945,19 @@
           if ((await ask('Restore this backup?', 'It replaces what’s open in the editor. Nothing is written until you press Save.', ['Cancel', 'Restore'])) === 1) { loadContent(raw, true); changed(); renderAll(true); toast('Backup restored. Press Save to keep it.'); }
         } }, 'Restore')));
     });
+  }
+  async function fillFiles(box) {
+    const files = (await listDir(A.dir, 'content/files')).filter((f) => f.hd.kind === 'file' && /\.pdf$/i.test(f.name));
+    const str = json(A.c), unused = files.filter((f) => !str.includes('content/files/' + f.name));
+    let total = 0; for (const f of files) { try { total += (await f.hd.getFile()).size; } catch (e) {} }
+    box.replaceChildren(h('h3', null, 'PDFs'), h('div.check.ok', null, h('i', null, '✓'), h('div', null, files.length ? `${files.length} PDF${files.length === 1 ? '' : 's'} in content/files, ${(total / 1048576).toFixed(1)} MB in total. These are published.` : 'No PDFs yet. Use “Attach PDF” on any link.')));
+    if (unused.length) box.append(h('div.check.warn', null, h('i', null, '!'), h('div', { style: { flex: 1 } }, `Not linked anywhere (still published): ${unused.map((f) => f.name).join(', ')}`),
+      h('button.btn.small.danger', { type: 'button', onclick: async () => {
+        if (isDirty()) return toast('Save first, so nothing you still need gets removed.', true);
+        if ((await ask('Delete unlinked PDFs?', `${unused.length} file${unused.length > 1 ? 's' : ''} will be permanently deleted from content/files.`, ['Cancel', 'Delete'])) !== 1) return;
+        for (const f of unused) { try { await removeFile(A.dir, 'content/files/' + f.name); } catch (e) {} }
+        toast('Unlinked PDFs deleted.'); fillFiles(box);
+      } }, 'Delete')));
   }
   async function fillImages(box) {
     const all = (await listDir(A.dir, 'content/images')).filter((f) => f.hd.kind === 'file' && !f.name.startsWith('.'));

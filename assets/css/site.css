@@ -128,7 +128,7 @@ img { max-width: 100%; display: block; }
 body.panel-open .ruler { opacity: 0; pointer-events: none; }
 @media (max-width: 760px) {
   body.panel-open .intro, body.panel-open .hint, body.panel-open .new-pill, body.panel-open .pin-label { opacity: 0 !important; pointer-events: none; }
-  .brand-tag { max-width: 52vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand-tag { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 .axes { display: flex; border: 1px solid var(--line); border-radius: 999px; padding: 2px; background: var(--panel); }
 .axes button { font-family: var(--font-mono); font-size: 10px; letter-spacing: .08em; padding: 4px 8px; border-radius: 999px; color: var(--muted); transition: color .2s, background .2s; }
@@ -162,7 +162,7 @@ body.panel-open .ruler { opacity: 0; pointer-events: none; }
 .fallback p { color: var(--muted); max-width: 56ch; }
 
 /* ---------- about ---------- */
-.about { position: relative; z-index: 5; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 120px var(--pad) 0; }
+.about { position: relative; z-index: 8; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; padding: 120px var(--pad) 0; }
 .about-inner { width: 100%; max-width: 1040px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; flex: 1; }
 .about-inner.with-media { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
 .about-media img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px; }
@@ -275,7 +275,9 @@ body.panel-open .ruler { opacity: 0; pointer-events: none; }
   .intro-text { font-size: 14.5px; }
   .ruler { right: 10px; height: 44vh; top: 52%; }
   .axes { position: fixed; right: 12px; bottom: max(18px, env(safe-area-inset-bottom)); }
-  .nav { gap: 0; }
+  .top { gap: 12px; }
+  .brand { min-width: 0; flex: 1 1 auto; }
+  .nav { gap: 0; flex: none; margin-right: 8px; margin-top: -1px; }
   .ruler-track { width: 30px; }
   .ruler-ticks span, .ruler-label { display: none; }
   .ruler-read { font-size: 9.5px; right: 30px; }

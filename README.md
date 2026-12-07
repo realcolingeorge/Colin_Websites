@@ -35,7 +35,7 @@ You can double-click `index.html` at any time to see the real site locally. The 
 2. **Title**
 3. **Pictures** (optional): a **main picture** shown under the title, plus **more pictures** (as many as you like) shown as a grid. Visitors can click any of them to see it full screen. Every picture is resized and converted to WebP automatically, so a 5 MB phone photo becomes about 200 KB, and location data (GPS) is removed.
 4. **Description**: `**bold**`, `*italic*`, `[link text](https://…)`, a blank line for a new paragraph, `- ` for a list.
-5. **Links** (optional): shown at the bottom of the side panel. Click the small square next to a link to give it a picture; it then becomes a card people can press (great for a paper, poster or project page). Without a picture it's a plain button.
+5. **Links** (optional): shown at the bottom of the side panel. Click the small square next to a link to give it a picture; it then becomes a card people can press (great for a paper, poster or project page). Without a picture it's a plain button. Press 📎 to attach a PDF instead of typing an address.
 
 Under **Date, side-panel background & more**: the date shown under the title, a background picture just for this pin's side panel, a custom pin colour, and **Draft**, which hides a pin from visitors while you work on it.
 
@@ -43,7 +43,9 @@ Click a pin in the preview to jump to its editor.
 
 ### Links
 
-The *Links* tab holds your site-wide links (LinkedIn, email, CV, papers…). Each one has a **picture to press**, a label, an address and an optional caption. They appear as picture tiles in the **Links** panel (top-right menu) and as buttons in the About section. Use ↑/↓ to reorder. A link without an address stays hidden. For email use `mailto:you@example.com`; for a CV, put `cv.pdf` in `content/files/` and use `content/files/cv.pdf`.
+The *Links* tab holds your site-wide links (LinkedIn, email, CV, papers…). Each one has a **picture to press**, a label, an address and an optional caption. They appear as picture tiles in the **Links** panel (top-right menu) and as buttons in the About section. Use ↑/↓ to reorder. A link without an address stays hidden. For email use `mailto:you@example.com`.
+
+**PDFs (CV, posters, papers):** press **📎 Attach PDF** next to the address on any link, in the Links tab or on a pin. The editor copies the PDF into `content/files/` and points the link at it; visitors who press the link get the PDF in a new tab, with the browser's own viewer on phones too. To update a CV, attach the new version under the same file name and choose **Replace**, and every link to it gets the new version. Keep PDFs under ~20 MB (Preview → File → Export → *Reduce File Size* shrinks them). Everything in `content/files/` is published, so don't attach anything private; a CV with your phone number on it would be public. The Publish tab lists your PDFs and flags any that nothing links to anymore.
 
 ### Announcing a new update
 

@@ -6,7 +6,7 @@ window.SITE_CONTENT = {
     "tagline": "Neuroscience & Electrical Engineering · Yale '28",
     "intro": "Scroll to scan through the enigmatic corners of my brain. Every pin is something I have done, placed where that kind of thinking happens.",
     "about": "I am a current junior at Yale University studying neuroscience and electrical engineering, with a certificate in quantum science and engineering. In the future, I hope to become a doctor with extensive technical skills that will allow me to push the envelope of research and/or medtech.\n\nMy research reflects my interest in how brain activity and cognitive functions are shaped by physiological function and metabolic state in real-world environments, with a particular focus on temporal dynamics. I am also interested in the construction and implementation of AI models in novel scenarios.\n\nBeyond Yale, I am an avid runner, climber, guitarist, traveler, writer, and aspiring Renaissance man. ",
-    "aboutImage": "content/images/dsc-5170-j0mj.webp",
+    "aboutImage": "content/images/dsc-7171-dfe0.webp",
     "footer": "© 2026 Colin George",
     "description": "Colin George: neuroscience and electrical engineering at Yale, and future doctor. Explore more about Colin by scanning through his brain.",
     "url": "https://realcolingeorge.github.io/Colin_Websites/",
@@ -161,7 +161,7 @@ window.SITE_CONTENT = {
       "title": "Clinical & OR shadowing",
       "date": "2026-02",
       "end": "2026-07",
-      "image": "",
+      "image": "content/images/img-9558-gtf8.webp",
       "imageAlt": "",
       "gallery": [],
       "panelImage": "",
@@ -197,7 +197,7 @@ window.SITE_CONTENT = {
       "title": "Yale Healthcare Consulting Collective: Vice President",
       "date": "2025-09",
       "end": "present",
-      "image": "",
+      "image": "content/images/dsc-7243-ep0g.webp",
       "imageAlt": "",
       "gallery": [],
       "panelImage": "",
@@ -221,7 +221,7 @@ window.SITE_CONTENT = {
       "title": "Yale AI Policy Initiative",
       "date": "2025-02",
       "end": "2025-05",
-      "image": "",
+      "image": "content/images/screenshot-2026-12-07-at-3-32-02-pm-91lv.webp",
       "imageAlt": "",
       "gallery": [],
       "panelImage": "",
@@ -239,7 +239,7 @@ window.SITE_CONTENT = {
       "title": "RTA Publications: Editor-in-Chief",
       "date": "2024-09",
       "end": "present",
-      "image": "",
+      "image": "content/images/img-2953-2cum.webp",
       "imageAlt": "",
       "gallery": [],
       "panelImage": "",
@@ -275,7 +275,7 @@ window.SITE_CONTENT = {
       "title": "Charleston County Public Safety: S.L.I.P. Intern",
       "date": "2023-06",
       "end": "2024-08",
-      "image": "",
+      "image": "content/images/img-2242-9x5g.webp",
       "imageAlt": "",
       "gallery": [],
       "panelImage": "",
@@ -329,7 +329,11 @@ window.SITE_CONTENT = {
       "id": "pin-skills",
       "region": "ips",
       "side": "l",
-      "pos": null,
+      "pos": [
+        -45.8,
+        -64.2,
+        -4.75
+      ],
       "title": "Technical toolkit",
       "date": "",
       "end": "",
@@ -351,12 +355,18 @@ window.SITE_CONTENT = {
       "title": "English, Spanish & American Sign Language",
       "date": "",
       "end": "",
-      "image": "",
+      "image": "content/images/screenshot-2026-12-07-at-3-08-55-pm-e5pv.webp",
       "imageAlt": "",
       "gallery": [],
       "panelImage": "",
       "description": "Proficient in English, American Sign Language (ASL) and Spanish.",
-      "links": [],
+      "links": [
+        {
+          "label": "YouTube",
+          "url": "https://youtube.com/@colinandcoltonaslproductions?si=ixGOcBdTEGraWkxS",
+          "image": ""
+        }
+      ],
       "color": "",
       "hidden": false,
       "added": "2026-11-28T22:00:00.000Z"
@@ -366,15 +376,31 @@ window.SITE_CONTENT = {
       "region": "broca",
       "side": "l",
       "pos": null,
-      "title": "Poetry Collection",
+      "title": "Written Works",
       "date": "",
       "end": "",
-      "image": "",
+      "image": "content/images/img-8498-4nxv.webp",
       "imageAlt": "",
       "gallery": [],
       "panelImage": "",
-      "description": "I wrote a 200-page collection of poetry entitled: \"What is an Irish Redneck Hooiser\"",
-      "links": [],
+      "description": "I wrote a 200-page poetry collection entitled: \"What is an Irish Redneck Hooiser\"\n\n\"A Social Neuroscience Analysis of Strava’s Design Features and their Lasting Repercussions\" - May 1st, 2026\n\n\"The Masks We Hide Behind: Distorting Memories for Identity’s Survival in Memento\" - September 17th, 2024\n\n\n\n",
+      "links": [
+        {
+          "label": "Poem Ex.",
+          "url": "content/files/art-of-time-example-poem-1.pdf",
+          "image": ""
+        },
+        {
+          "label": "Social Neuro",
+          "url": "content/files/colin-s-social-neuro-final-paper-1.pdf",
+          "image": ""
+        },
+        {
+          "label": "Momento",
+          "url": "content/files/colin-s-p2v2.pdf",
+          "image": ""
+        }
+      ],
       "color": "",
       "hidden": false,
       "added": "2026-11-28T22:00:00.000Z"
@@ -387,11 +413,11 @@ window.SITE_CONTENT = {
       "title": "Running",
       "date": "",
       "end": "",
-      "image": "",
+      "image": "content/images/img-3024-gg7z.webp",
       "imageAlt": "",
       "gallery": [],
       "panelImage": "",
-      "description": "An avid runner, training for a marathon with Yale Club Running.\n\n- Marathon: 3:24:23\n- Half marathon: 1:20:29\n- 5K: 16:58\n- 800 m: 2:01",
+      "description": "An avid runner, training for a marathon with Yale Club Running. \n\n- Marathon: 3:24:23\n- Half marathon: 1:20:29\n- 5K: 16:58\n- 800 m: 2:01",
       "links": [
         {
           "label": "Strava",
@@ -425,7 +451,11 @@ window.SITE_CONTENT = {
       "id": "pin-davenport",
       "region": "sma",
       "side": "l",
-      "pos": null,
+      "pos": [
+        -8.2,
+        -0.8,
+        115.75
+      ],
       "title": "Davenport College Office Aide",
       "date": "2026-02",
       "end": "present",
@@ -447,14 +477,9 @@ window.SITE_CONTENT = {
       "title": "King Street Grille: Server",
       "date": "2025-06",
       "end": "2025-08",
-      "image": "",
+      "image": "content/images/img-5424-v77g.webp",
       "imageAlt": "",
-      "gallery": [
-        {
-          "src": "content/images/img-5424-tkb6.webp",
-          "alt": ""
-        }
-      ],
+      "gallery": [],
       "panelImage": "",
       "description": "**Server** · King Street Grille, Mount Pleasant, SC\n\nDeveloped interpersonal communication skills and sales strategy; multitasking over long shifts and building relationships with customers to create a fun, welcoming environment.",
       "links": [],
@@ -488,7 +513,7 @@ window.SITE_CONTENT = {
       "title": "Weekly soup kitchen service",
       "date": "",
       "end": "",
-      "image": "",
+      "image": "content/images/img-4080-7825.webp",
       "imageAlt": "",
       "gallery": [],
       "panelImage": "",
@@ -506,29 +531,11 @@ window.SITE_CONTENT = {
       "title": "Guitar & an original album",
       "date": "",
       "end": "",
-      "image": "",
+      "image": "content/images/img-4956-z8nx.webp",
       "imageAlt": "",
       "gallery": [],
       "panelImage": "",
       "description": "Playing guitar and writing an album of my own.",
-      "links": [],
-      "color": "",
-      "hidden": true,
-      "added": "2026-11-28T22:00:00.000Z"
-    },
-    {
-      "id": "pin-photo",
-      "region": "v1",
-      "side": "r",
-      "pos": null,
-      "title": "Photography",
-      "date": "",
-      "end": "",
-      "image": "",
-      "imageAlt": "",
-      "gallery": [],
-      "panelImage": "",
-      "description": "Pictures I've taken.",
       "links": [],
       "color": "",
       "hidden": true,
@@ -558,28 +565,28 @@ window.SITE_CONTENT = {
       "id": "link-linkedin",
       "label": "LinkedIn",
       "url": "https://www.linkedin.com/in/real-colin-george",
-      "image": "",
+      "image": "content/images/screenshot-2026-12-07-at-3-26-17-pm-acjj.webp",
       "caption": "Experience and updates"
     },
     {
       "id": "link-7oes7kitk",
       "label": "B&C Lab",
       "url": "https://www.brognition.yale.edu/",
-      "image": "",
+      "image": "content/images/screenshot-2026-12-07-at-3-22-58-pm-5jsq.webp",
       "caption": "Current Lab Website"
     },
     {
       "id": "link-email",
       "label": "Contact me",
       "url": "mailto:colin.george@yale.edu",
-      "image": "",
+      "image": "content/images/screenshot-2026-12-07-at-3-29-04-pm-jbqw.webp",
       "caption": "colin.george@yale.edu                              (843)-998-5408"
     },
     {
       "id": "link-cv",
-      "label": "CV",
-      "url": "",
-      "image": "",
+      "label": "Resume",
+      "url": "content/files/colin-george-s-resume.pdf",
+      "image": "content/images/screenshot-2026-12-07-at-3-25-28-pm-68k3.webp",
       "caption": "Resume (PDF)"
     }
   ]
