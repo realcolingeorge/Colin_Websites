@@ -109,11 +109,21 @@
   };
 
   /* ------------------------------------------------------------ categories */
-  /* a pin's categories in order; the first is its main one and gives it its colour */
+  /* a pin's categories in order; the first is its main one */
   CG.pinCats = (c, p) => (p.categories || []).map((id) => c.categories.find((k) => k.id === id)).filter(Boolean);
-  CG.pinColor = function (c, p) {
-    const main = c.theme.pinColors === 'own' ? null : CG.pinCats(c, p)[0];
-    return main ? main.color : p.color || c.theme.pin;
+  /* the colours a pin wears: every category it is in, or just the ones in focus (a Set of ids) when it has any */
+  CG.pinColors = function (c, p, focus) {
+    if (c.theme.pinColors !== 'own') {
+      const cats = CG.pinCats(c, p), now = focus ? cats.filter((k) => focus.has(k.id)) : [];
+      const use = now.length ? now : c.theme.pinColors === 'main' ? cats.slice(0, 1) : cats;
+      if (use.length) return use.map((k) => k.color);
+    }
+    return [p.color || c.theme.pin];
+  };
+  /* those colours as CSS variables: a dot fades from --ga through --gb to --gc, and glows in --gb. Always three, so a change can fade. */
+  CG.pinPaint = function (colors) {
+    const n = colors.length, mid = n < 3 ? colors : colors.slice(1, -1);
+    return { '--ga': colors[0], '--gb': mid.reduce((m, k, i) => (k === m ? m : CG.mix(m, k, 1 / (i + 1)))), '--gc': colors[n - 1] };
   };
   /* every other pin that shares a category with p: [{ pin, cat }], grouped in p's category order */
   CG.mates = function (c, p, pins) {

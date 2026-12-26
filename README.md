@@ -1,6 +1,6 @@
 # Your brain-scan website
 
-Visitors land on a 3D brain. Scrolling moves an MRI-style cutting plane down through it, and the slice on the cut face is a real T1 MRI. Pins sit in the regions that match each accomplishment. They light up and show a label as the slice reaches them, and clicking one slides in a side panel with its story, pictures and links. The inside is 3D too: the ventricles and folds open up as real hollows. Every pin belongs to one or more colour-coded categories: click one or several in the list at the bottom of the page and only those pins are highlighted. Your latest update drifts across the background the first time someone visits.
+Visitors land on a 3D brain. Scrolling moves an MRI-style cutting plane down through it, and the slice on the cut face is a real T1 MRI. Pins sit in the regions that match each accomplishment. They light up and show a label as the slice reaches them, and clicking one slides in a side panel with its story, pictures and links. The inside is 3D too: the ventricles and folds open up as real hollows. Every pin belongs to one or more colour-coded categories: a pin's colour is a mix of all of its categories. Click one or several in the list at the bottom of the page and only those pins are highlighted, in just those colours, and the Index lists only them (press Index again, or *Show all*, for the full list). Your latest update drifts across the background the first time someone visits.
 
 Everything is plain files: no build step, no server, nothing to install. The whole page is about 440 KB, and the brain is a pre-built mesh rather than something computed on the visitor's machine, so it runs smoothly on ordinary laptops and phones.
 
@@ -33,7 +33,7 @@ You can double-click `index.html` at any time to see the real site locally. The 
 
 1. **Where in the brain**: pick a region (each has a one-line description of what it does). Click the three MRI slices to fine-tune the spot, or scroll on a slice to move through it. **Onto surface** moves the pin onto the outside of the brain, so it's visible before anyone scrolls.
 2. **Title**
-3. **Category**: the main category gives the pin its colour. Tick others under *Also belongs to* if it fits more than one.
+3. **Category**: pick the main one, then tick others under *Also belongs to* if it fits more than one. The pin's colour is a mix of all of them.
 4. **Pictures** (optional): a **main picture** shown under the title, plus **more pictures** (as many as you like) shown as a grid. Visitors can click any of them to see it full screen. Every picture is resized and converted to WebP automatically, so a 5 MB phone photo becomes about 200 KB, and location data (GPS) is removed.
 5. **Description**: `**bold**`, `*italic*`, `[link text](https://…)`, a blank line for a new paragraph, `- ` for a list.
 6. **Links** (optional): shown at the bottom of the side panel. Click the small square next to a link to give it a picture; it then becomes a card people can press (great for a paper, poster or project page). Without a picture it's a plain button. Press 📎 to attach a PDF instead of typing an address.
@@ -56,7 +56,7 @@ In any pin, press **Announce**. Visitors then see it drift across the background
 
 ### Look
 
-Theme presets, colours (accent, pins, background, text, brain), brain surface style, slice colour map and contrast, the **inside of the brain** (3D or the original flat slice, how deep the relief is), whether pins are coloured by category, the clickable category list, how visible the cut-away "ghost" is, a **page background picture** and a **side-panel background picture** (each with darken and blur), sway, cursor tilt, pin pulse, film grain, vignette, fonts, the starting scan direction (top→bottom, front→back, left→right), and how long the scroll is. None of these change the structure of the site.
+Theme presets, colours (accent, pins, background, text, brain), brain surface style, slice colour map and contrast, the **inside of the brain** (3D or the original flat slice, how deep the relief is), whether pins show a mix of their categories, only the main one, or their own colour, the clickable category list, how visible the cut-away "ghost" is, a **page background picture** and a **side-panel background picture** (each with darken and blur), sway, cursor tilt, pin pulse, film grain, vignette, fonts, the starting scan direction (top→bottom, front→back, left→right), and how long the scroll is. None of these change the structure of the site.
 
 ### Site info
 

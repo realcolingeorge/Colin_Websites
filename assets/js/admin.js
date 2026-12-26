@@ -257,7 +257,7 @@
 
   /* =============================================================== SIDE */
   const regionOf = (p) => CG.region(p.region);
-  const pinColor = (p) => CG.pinColor(A.c, p);
+  const pinColors = (p) => CG.pinColors(A.c, p);
   const CATS = '@categories';   // the categories page sits in the Pins tab
   const annId = () => { const a = CG.announcement(A.c); return a ? a.item.id : null; };
   function renderSide() {
@@ -267,7 +267,7 @@
     else sideAnchorsFill(s, { look: LOOK_SECTIONS, site: SITE_SECTIONS, publish: PUB_SECTIONS }[A.tab]);
   }
   function sideItem(o) {
-    return h('button.item' + (o.sel ? '.sel' : ''), { type: 'button', onclick: o.onclick, style: { '--c': o.color } },
+    return h('button.item' + (o.sel ? '.sel' : ''), { type: 'button', onclick: o.onclick, style: CG.pinPaint(o.colors || [o.color]) },
       h('i' + (o.hollow ? '.hollow' : '')), h('span.t', null, h('b', null, o.title || 'Untitled'), o.sub ? h('small', null, o.sub) : null), ...(o.tags || []).map((t) => h('span.tag.' + t.toLowerCase(), null, t)));
   }
   function sidePins(s) {
@@ -277,7 +277,7 @@
     list.append(sideItem({ title: 'Categories', sub: 'Names and colours', color: 'var(--accent)', hollow: true, sel: A.sel === CATS, onclick: () => select('pins', CATS) }));
     A.c.pins.forEach((p) => {
       const tags = []; if (p.hidden) tags.push('Draft'); if (p.id === an) tags.push('New');
-      list.append(sideItem({ title: p.title, sub: [(CG.pinCats(A.c, p)[0] || {}).label, CG.regionLabel(p)].filter(Boolean).join(' · '), color: pinColor(p), sel: A.sel === p.id, tags, onclick: () => select('pins', p.id) }));
+      list.append(sideItem({ title: p.title, sub: [(CG.pinCats(A.c, p)[0] || {}).label, CG.regionLabel(p)].filter(Boolean).join(' · '), colors: pinColors(p), sel: A.sel === p.id, tags, onclick: () => select('pins', p.id) }));
     });
     s.append(list);
     s.append(h('p.side-note', null, 'Click a pin on the preview to edit it.'));
@@ -662,11 +662,11 @@
       const sel = h('select', { 'aria-label': 'Main category' }, h('option', { value: '' }, 'No category'), ...A.c.categories.map((k) => h('option', { value: k.id }, k.label)));
       sel.value = main;
       sel.addEventListener('change', () => { p.categories = sel.value ? [sel.value, ...p.categories.slice(1).filter((id) => id !== sel.value)] : []; done(); });
-      box.replaceChildren(field('Main category', sel, 'Sets the pin’s colour.'));
+      box.replaceChildren(field('Main category', sel, 'The first colour in the pin’s mix.'));
       if (main) box.append(field('Also belongs to', h('div.cat-chips', null, ...A.c.categories.filter((k) => k.id !== main).map((k) => {
         const on = p.categories.includes(k.id);
         return h('button.cat-chip' + (on ? '.on' : ''), { type: 'button', 'aria-pressed': String(on), style: { '--c': k.color }, onclick: () => { p.categories = on ? p.categories.filter((id) => id !== k.id) : [...p.categories, k.id]; done(); } }, h('i'), k.label);
-      })), 'Optional. The pin lights up with each of these groups.'));
+      })), 'Optional. Each one adds its colour to the pin, and the pin lights up with that group.'));
       box.append(h('button.linkish', { type: 'button', onclick: () => select('pins', CATS) }, 'Edit category names and colours'));
     };
     draw();
@@ -772,7 +772,8 @@
         const [px, py] = mmToPx(V, pos);
         x.strokeStyle = 'rgba(124,196,255,.55)'; x.lineWidth = 1;
         x.beginPath(); x.moveTo(0, py); x.lineTo(S, py); x.moveTo(px, 0); x.lineTo(px, S); x.stroke();
-        x.fillStyle = pinColor(p); x.strokeStyle = '#000'; x.lineWidth = 2;
+        { const v = CG.pinPaint(pinColors(p)), gr = x.createLinearGradient(px - 5, py - 5, px + 5, py + 5); gr.addColorStop(0.2, v['--ga']); gr.addColorStop(0.5, v['--gb']); gr.addColorStop(0.8, v['--gc']); x.fillStyle = gr; }
+        x.strokeStyle = '#000'; x.lineWidth = 2;
         x.beginPath(); x.arc(px, py, 6, 0, 7); x.fill(); x.stroke();
       });
     }
@@ -838,7 +839,7 @@
       h('div.grid2', null, color('Accent', () => t.accent, (v) => (t.accent = v)), color('Pins', () => t.pin, (v) => (t.pin = v)),
         color('Background', () => t.bg, (v) => (t.bg = v)), color('Background glow', () => t.bg2, (v) => (t.bg2 = v)),
         color('Text', () => t.text, (v) => (t.text = v)), color('Brain', () => t.brainColor, (v) => (t.brainColor = v))),
-      field('Pin colours', seg([['category', 'By category'], ['own', 'Each pin’s own']], () => t.pinColors, (v) => { t.pinColors = v; renderSide(); })),
+      field('Pin colours', seg([['category', 'Mix of categories'], ['main', 'Main category'], ['own', 'Each pin’s own']], () => t.pinColors, (v) => { t.pinColors = v; renderSide(); }), 'Mix: a pin fades between the colours of every category it is in. When a visitor picks groups, pins switch to just those colours.'),
       toggle('Category list', 'At the bottom of the page. It shows what the colours mean, and visitors click it to highlight groups', () => t.catKey, (v) => (t.catKey = v)),
       field('Light or dark interface', seg([['dark', 'Dark'], ['light', 'Light']], () => t.mode, (v) => (t.mode = v)))));
 

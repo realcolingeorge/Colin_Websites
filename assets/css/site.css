@@ -90,24 +90,30 @@ img { max-width: 100%; display: block; }
 
 /* pins */
 .pins { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-.pin { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; will-change: transform; --c: var(--pin); }
+/* a pin's colours, set per pin: registered so that a change of group fades */
+@property --ga { syntax: '<color>'; inherits: true; initial-value: #ffb35c; }
+@property --gb { syntax: '<color>'; inherits: true; initial-value: #ffb35c; }
+@property --gc { syntax: '<color>'; inherits: true; initial-value: #ffb35c; }
+.pin-dot, .ruler-pin, .ix-item i { background: linear-gradient(135deg, var(--ga) 22%, var(--gb), var(--gc) 78%); }
+.pin { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; will-change: transform; transition: --ga .35s, --gb .35s, --gc .35s; }
 .pin-hit { position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; pointer-events: auto; }
 .pin-dot { position: absolute; left: 0; top: 0; width: calc(10px * var(--pin-scale)); height: calc(10px * var(--pin-scale)); border-radius: 50%; translate: -50% -50%;
-  background: var(--c); box-shadow: 0 0 0 2px rgba(0,0,0,.35), 0 0 14px var(--c); transition: transform .35s var(--ease), opacity .35s, background .3s; }
+  box-shadow: 0 0 0 2px rgba(0,0,0,.35), 0 0 14px var(--gb); transition: transform .35s var(--ease), opacity .35s; }
 [data-mode="light"] .pin-dot { box-shadow: 0 0 0 2px rgba(255,255,255,.85), 0 1px 6px rgba(0,0,0,.25); }
 .pin-ring { position: absolute; left: 0; top: 0; width: calc(26px * var(--pin-scale)); height: calc(26px * var(--pin-scale)); border-radius: 50%; translate: -50% -50%;
-  border: 1.5px solid var(--c); opacity: 0; transform: scale(.4); transition: opacity .35s, transform .45s var(--ease); }
+  background: linear-gradient(135deg, var(--ga) 22%, var(--gb), var(--gc) 78%); -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px)); mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px));
+  opacity: 0; transform: scale(.4); transition: opacity .35s, transform .45s var(--ease), --ga .35s, --gb .35s, --gc .35s; }
 .pin-label { position: absolute; left: 16px; top: 0; translate: 0 -50%; display: flex; flex-direction: column; gap: 1px; white-space: nowrap;
-  padding: 6px 11px 6px 10px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); border-left: 2px solid var(--c);
+  padding: 6px 11px 6px 10px; border-radius: 8px; background: var(--panel); border: 1px solid var(--line); border-left: 2px solid var(--gb);
   opacity: 0; transform: translateX(-6px); transition: opacity .3s, transform .35s var(--ease); pointer-events: none; }
 .pin-label b { font-weight: 500; font-size: 13px; line-height: 1.3; }
 .pin-label small { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-.pin.flip .pin-label { left: auto; right: 16px; border-left: 1px solid var(--line); border-right: 2px solid var(--c); text-align: right; transform: translateX(6px); }
+.pin.flip .pin-label { left: auto; right: 16px; border-left: 1px solid var(--line); border-right: 2px solid var(--gb); text-align: right; transform: translateX(6px); }
 
 .pin[data-state="visible"] .pin-dot { opacity: 1; }
 .pin[data-state="hidden"] .pin-dot { opacity: .22; transform: scale(.7); box-shadow: none; }
 .pin[data-state="hidden"] .pin-hit { pointer-events: none; }
-.pin[data-state="ghost"] .pin-dot { opacity: .35; background: transparent; box-shadow: inset 0 0 0 1.5px var(--c); transform: scale(.8); }
+.pin[data-state="ghost"] .pin-dot { opacity: .35; background: transparent; box-shadow: inset 0 0 0 1.5px var(--gb); transform: scale(.8); }
 .pin[data-state="ghost"] .pin-hit { pointer-events: none; }
 .pin.xray-off[data-state="hidden"], .pin.xray-off[data-state="ghost"] { opacity: 0; }
 .pin[data-state="cut"] .pin-dot { transform: scale(1.25); }
@@ -119,15 +125,15 @@ body.panel-open .pin:not(.hover) .pin-label { opacity: 0; }   /* the panel names
 .pin.active .pin-ring { opacity: 1; transform: scale(1.15); }
 .pin.is-new .pin-ring { opacity: .9; transform: scale(1); }
 [data-pulse="on"] .pin.is-new .pin-ring { animation: ring 1.8s var(--ease) infinite; }
-.pin.is-draft .pin-dot { outline: 1.5px dashed var(--c); outline-offset: 3px; background: transparent; }
+.pin.is-draft .pin-dot { outline: 1.5px dashed var(--gb); outline-offset: 3px; background: transparent; }
 .pin.offscreen { display: none; }
 @keyframes ring { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.9); opacity: 0; } }
 /* pins brought out by a group or by an open pin; the rest step back */
 .pin.dim .pin-dot, .pin.dim .pin-ring { opacity: .16; }
 .pin.dim:not(.hover) .pin-label { opacity: 0; }
 .pin.linked[data-state] { opacity: 1; }
-.pin.linked .pin-dot, .pin.linked[data-state] .pin-dot { opacity: .95; transform: scale(1.12); background: var(--c); box-shadow: 0 0 0 2px rgba(0,0,0,.35), 0 0 16px var(--c); }
-.pin.linked .pin-ring { border-color: var(--r, var(--c)); opacity: .75; transform: scale(.88); animation: none !important; }
+.pin.linked .pin-dot, .pin.linked[data-state] .pin-dot { opacity: .95; transform: scale(1.12); background: linear-gradient(135deg, var(--ga) 22%, var(--gb), var(--gc) 78%); box-shadow: 0 0 0 2px rgba(0,0,0,.35), 0 0 16px var(--gb); }
+.pin.linked .pin-ring { opacity: .75; transform: scale(.88); animation: none !important; }
 .pin.linked[data-state] .pin-hit { pointer-events: auto; }
 [data-mode="light"] .pin.linked[data-state] .pin-dot { box-shadow: 0 0 0 2px rgba(255,255,255,.85), 0 1px 8px rgba(0,0,0,.3); }
 
@@ -162,8 +168,8 @@ body.panel-open .ruler { opacity: 0; pointer-events: none; }
 .ruler-ticks i.major { width: 12px; }
 .ruler-ticks span { position: absolute; right: 16px; translate: 0 -50%; font-family: var(--font-mono); font-size: 9px; color: var(--faint); }
 .ruler-pins { position: absolute; inset: 0; }
-.ruler-pin { position: absolute; right: -5px; width: 9px; height: 9px; border-radius: 50%; translate: 0 -50%; background: var(--c, var(--pin));
-  border: 2px solid var(--bg); transition: transform .2s; }
+.ruler-pin { position: absolute; right: -5px; width: 9px; height: 9px; border-radius: 50%; translate: 0 -50%;
+  border: 2px solid var(--bg); transition: transform .2s, --ga .35s, --gb .35s, --gc .35s; }
 .ruler-pin:hover, .ruler-pin.on { transform: scale(1.5); }
 .ruler-pin.dim:not(:hover) { opacity: .22; }
 .ruler-pin .tip { position: absolute; right: 16px; top: 50%; translate: 0 -50%; white-space: nowrap; font-size: 12px; padding: 4px 9px; border-radius: 6px;
@@ -294,8 +300,9 @@ body.panel-open .ruler { opacity: 0; pointer-events: none; }
 .ix-group h3 { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin: 0 0 8px; }
 .ix-item { display: flex; align-items: baseline; gap: 12px; width: 100%; text-align: left; padding: 9px 10px; margin: 0 -10px; border-radius: 10px; transition: background .2s; }
 .ix-item:hover { background: var(--chip); }
-.ix-item i { width: 8px; height: 8px; border-radius: 50%; background: var(--c, var(--pin)); flex: none; transform: translateY(-1px); }
+.ix-item i { width: 8px; height: 8px; border-radius: 50%; flex: none; transform: translateY(-1px); }
 .ix-item span { flex: 1; }
+.ix-all { margin-top: 26px; justify-content: center; }
 .ix-item small { font-family: var(--font-mono); font-size: 10px; color: var(--muted); letter-spacing: .06em; white-space: nowrap; }
 
 .noscript { position: fixed; inset: 0; display: grid; place-items: center; z-index: 50; background: var(--bg); color: var(--text); }

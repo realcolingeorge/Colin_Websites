@@ -141,13 +141,13 @@
   const cancelScrollAnim = () => { if (S.scrollAnim) { cancelAnimationFrame(S.scrollAnim.raf); S.scrollAnim = null; } };
 
   /* ================================================================== pins */
-  const pinColor = (p) => CG.pinColor(S.c, p);
+  const paint = (e, colors) => { const v = CG.pinPaint(colors); for (const k in v) e.style.setProperty(k, v[k]); };
   function buildPins() {
     const box = $('.pins'); box.innerHTML = ''; S.pinEls.clear();
     const annId = S.ann && S.ann.kind === 'pin' ? S.ann.item.id : null;
     S.pins.forEach((p) => {
       const e = el('div', 'pin');
-      e.style.setProperty('--c', pinColor(p));
+      paint(e, CG.pinColors(S.c, p));
       if (p.id === annId) e.classList.add('is-new');
       if (p.hidden) e.classList.add('is-draft');
       if (!S.c.theme.xray) e.classList.add('xray-off');
@@ -162,7 +162,7 @@
       hit.addEventListener('blur', () => e.classList.remove('hover'));
       e.appendChild(hit);
       box.appendChild(e);
-      S.pinEls.set(p.id, { e, p, pos: CG.pinPos(p), state: '' });
+      S.pinEls.set(p.id, { e, p, ring: $('.pin-ring', e), pos: CG.pinPos(p), state: '' });
     });
     S.needs = true;
   }
@@ -197,7 +197,8 @@
 
   /* ================================================================ groups */
   /* The key at the bottom doubles as a filter: pick one or more categories and only their pins stand out.
-     With nothing picked, opening a pin brings out the others in its own categories. */
+     With nothing picked, opening a pin brings out the others in its own categories. Pins wear a mix of all their
+     categories, and while some are in focus, just those. */
   function updateGroups() {
     const known = new Set(S.c.categories.map((k) => k.id));
     S.groups.forEach((id) => { if (!known.has(id)) S.groups.delete(id); });
@@ -209,19 +210,23 @@
       const mine = shown.get(o.p.id), self = o.p.id === S.active;
       o.dim = on && !mine.length && !self;
       o.e.classList.toggle('linked', on && mine.length > 0 && !self); o.e.classList.toggle('dim', o.dim);
-      o.e.style.setProperty('--r', (mine.find((k) => k.id === o.p.categories[0]) || mine[0] || { color: pinColor(o.p) }).color);   // the ring shows the group, the dot stays the pin's own colour
+      const wear = CG.pinColors(S.c, o.p, focus);
+      paint(o.e, wear); paint(o.ring, mine.length ? mine.map((k) => k.color) : wear);   // the ring shows the group even when pins keep their own colours
     });
-    document.querySelectorAll('.ruler-pin').forEach((r) => { const o = S.pinEls.get(r.dataset.id); r.classList.toggle('dim', !!o && o.dim); });
+    document.querySelectorAll('.ruler-pin').forEach((r) => { const o = S.pinEls.get(r.dataset.id); if (!o) return; r.classList.toggle('dim', o.dim); paint(r, CG.pinColors(S.c, o.p, focus)); });
     document.querySelectorAll('.key [data-id]').forEach((b) => { const id = b.dataset.id; b.setAttribute('aria-pressed', String(S.groups.has(id))); b.classList.toggle('off', focus.size > 0 && !focus.has(id)); });
     const all = $('.key-all'); if (all) all.classList.toggle('show', picked);
     S.needs = true;
   }
-  function pickGroups(ids) { S.groups = new Set(ids); updateGroups(); }
+  function pickGroups(ids) {
+    S.groups = new Set(ids); updateGroups();
+    if (S.panel && S.panel.type === 'index') renderPanel();   // the index lists the same groups
+  }
   function buildKey() {
     const box = $('.key'); box.innerHTML = '';
     const used = S.c.categories.filter((k) => S.pins.some((p) => p.categories.includes(k.id)));
     box.hidden = !S.c.theme.catKey || !used.length;
-    if (box.hidden) S.groups.clear();
+    S.groups.forEach((id) => { if (box.hidden || !used.some((k) => k.id === id)) S.groups.delete(id); });
     used.forEach((k) => {
       const b = el('button', '', `<i></i>${esc(k.label)}`); b.type = 'button'; b.dataset.id = k.id; b.style.setProperty('--c', k.color);
       b.onclick = () => { const g = new Set(S.groups); if (!g.delete(k.id)) g.add(k.id); pickGroups(g); };
@@ -246,7 +251,7 @@
       const c = CG.pinPos(p)[ax.idx];
       const y = Math.min(100, Math.max(0, ((c + ax.sign - a) / (b - a)) * 100));
       const d = el('button', 'ruler-pin', `<span class="tip">${esc(p.title)}</span>`);
-      d.type = 'button'; d.dataset.id = p.id; d.style.top = y + '%'; d.style.setProperty('--c', pinColor(p));
+      d.type = 'button'; d.dataset.id = p.id; d.style.top = y + '%'; paint(d, CG.pinColors(S.c, p));
       d.setAttribute('aria-label', 'Go to ' + p.title);
       d.addEventListener('click', (e) => { e.stopPropagation(); flyTo(p, true); });
       rp.appendChild(d);
@@ -382,7 +387,7 @@
     const r = CG.region(p.region) || { fn: '' };
     const head = el('div', '');
     const cats = CG.pinCats(S.c, p);
-    head.innerHTML = `<div class="chips"><span class="chip"${cats.length ? '>' : ` style="--c:${esc(pinColor(p))}"><i></i>`}${esc(CG.regionLabel(p))}</span>${cats.map((k) => `<span class="chip" style="--c:${esc(k.color)}"><i></i>${esc(k.label)}</span>`).join('')}</div>
+    head.innerHTML = `<div class="chips"><span class="chip"${cats.length ? '>' : ` style="--c:${esc(CG.pinColors(S.c, p)[0])}"><i></i>`}${esc(CG.regionLabel(p))}</span>${cats.map((k) => `<span class="chip" style="--c:${esc(k.color)}"><i></i>${esc(k.label)}</span>`).join('')}</div>
       ${r.fn ? `<p class="p-fn">${esc(r.fn)}</p>` : ''}
       <h2 class="p-title">${esc(p.title)}</h2>
       ${p.date || p.end ? `<div class="p-date">${esc(CG.fmtRange(p.date, p.end))}</div>` : ''}`;
@@ -449,16 +454,24 @@
     }
   }
   function renderIndex(box) {
-    box.appendChild(el('div', '', `<span class="chip"><i style="background:var(--accent)"></i>${S.pins.length} pins · newest first</span><h2 class="p-title">Index</h2>`));
+    // with groups picked it lists only those, until "Show all" or a second press on Index
+    const all = timeOrder(), picked = S.c.categories.filter((k) => S.groups.has(k.id));
+    const list = picked.length ? all.filter((p) => p.categories.some((id) => S.groups.has(id))) : all;
+    box.appendChild(el('div', '', `<div class="chips"><span class="chip"><i style="background:var(--accent)"></i>${picked.length ? list.length + ' of ' : ''}${all.length} pins · newest first</span>${picked.map((k) => `<span class="chip" style="--c:${esc(k.color)}"><i></i>${esc(k.label)}</span>`).join('')}</div><h2 class="p-title">Index</h2>`));
     let group = null, sec = null;
-    timeOrder().forEach((p) => {
+    list.forEach((p) => {
       const g = CG.year(p.date) || 'More about me';
       if (g !== group) { group = g; sec = el('div', 'ix-group'); sec.appendChild(el('h3', '', esc(g))); box.appendChild(sec); }
       const b = el('button', 'ix-item', `<i></i><span>${esc(p.title)}</span><small>${esc(CG.fmtRange(p.date, p.end))}</small>`);
-      b.type = 'button'; b.style.setProperty('--c', pinColor(p));
+      b.type = 'button'; paint(b, CG.pinColors(S.c, p, S.groups));
       b.onclick = () => flyTo(p, true, true);
       sec.appendChild(b);
     });
+    if (picked.length) {
+      const more = el('button', 'btn ix-all', `Show all ${all.length} pins`); more.type = 'button';
+      more.onclick = () => { pickGroups([]); $('.panel-scroll').focus({ preventScroll: true }); };
+      box.appendChild(more);
+    }
   }
   /* a link as a pressable tile (picture on top) or card */
   function linkTile(l, kind) {
@@ -614,7 +627,7 @@
   async function boot() {
     applyContent(window.SITE_CONTENT || {});
     document.querySelectorAll('.nav [data-open]').forEach((b) => (b.onclick = () => {
-      if (S.panel && S.panel.type === b.dataset.open) return closePanel();
+      if (S.panel && S.panel.type === b.dataset.open) return b.dataset.open === 'index' && S.groups.size ? pickGroups([]) : closePanel();
       showPanel({ type: b.dataset.open });
     }));
     document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (S.panel) closePanel(); else if (S.groups.size) pickGroups([]); });
