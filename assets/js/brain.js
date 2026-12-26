@@ -174,9 +174,11 @@ float depthOf(vec3 p){ return uPlane.w - dot(uPlane.xyz, p); }
 float level(float d){ return L1 + (L0 - L1) * exp(-max(d, 0.0) / uRelief); }
 /* how far below the cut the outer surface starts, so its rim follows the relief */
 float rim(vec3 pos, vec3 n, float sd){
-  if (uRelief <= 0.0 || sd < -5.0 || dot(uPlane.xyz, uEye) <= uPlane.w) return 0.0;
+  float over = dot(uPlane.xyz, uEye) - uPlane.w;        // how far the eye is above the cut
+  if (uRelief <= 0.0 || sd < -5.0 || over <= 0.0) return 0.0;
   float iv = clamp(shape(pos - n * 1.4), L1 + 0.05, L0);
-  return clamp(-uRelief * log((iv - L1) / (L0 - L1)), min(1.6 * uRelief, 2.8), 4.0);   // the carved surface always owns the top few mm
+  return clamp(-uRelief * log((iv - L1) / (L0 - L1)), min(1.6 * uRelief, 2.8), 4.0)   // the carved surface always owns the top few mm,
+    * smoothstep(0.0, 10.0, over);                      // less and less toward eye level, where the cut closes to a line
 }`;
   const FS_MASK = GLSL + `
 in vec3 vPos; in vec3 vNrm; in float vAO; out vec4 outColor;
@@ -223,9 +225,14 @@ void main(){ float iv = texture(uVol, uvw(vP)).r; outColor = vec4(toS(mix(uCapOu
 in vec3 vP; uniform float uFine; out vec4 outColor;
 void main(){
   vec3 rd = normalize(vP - uEye), p = vP;
-  float t = 0.0, tp = 0.0, within = 0.0, most = 0.0, tMost = 0.0, g = shape(p) - L0;
+  // seen almost edge-on, the plane is crossed well in front of the brain: skip ahead to where the scan begins
+  vec3 du = rd * uVolInv; du += vec3(lessThan(abs(du), vec3(1e-7))) * 1e-7;
+  vec3 en = (-0.5 * sign(du) - (uvw(vP) - 0.5)) / du;
+  float t = max(0.0, max(en.x, max(en.y, en.z)) + 0.01), tp = t, within = 0.0, most = 0.0, tMost = t;
+  p = vP + rd * t;
+  float g = shape(p) - level(depthOf(p));
   bool hit = g > 0.0;
-  if (!hit) for (int i = 0; i < 80; i++) {
+  if (!hit) for (int i = 0; i < 110; i++) {
     tp = t; t += clamp(-g * 4.2, 0.32, 3.0);
     p = vP + rd * t;
     vec3 c = abs(uvw(p) - 0.5);
@@ -481,7 +488,7 @@ precision mediump float; uniform vec4 uColor; out vec4 outColor; void main(){ ou
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_3D, this.tex);
       gl.viewport(0, 0, W, H); gl.depthMask(true); gl.stencilMask(255); gl.disable(gl.BLEND); gl.disable(gl.CULL_FACE); gl.disable(gl.SCISSOR_TEST);
       gl.clearColor(0, 0, 0, 0); gl.clearDepth(1); gl.clearStencil(0); gl.enable(gl.DEPTH_TEST); gl.enable(gl.STENCIL_TEST);
-      const showsCut = eyeSide > 0 && this._planeCutsBrain(), i = ax.idx, [a, b] = [0, 1, 2].filter((k) => k !== i), pad = 20;
+      const showsCut = eyeSide > 0 && this._planeCutsBrain(), i = ax.idx, [a, b] = [0, 1, 2].filter((k) => k !== i), pad = Math.max(20, 0.4 * Math.hypot(...this.eye.map((e, k) => e - this.target[k])));   // reaches toward the eye, for near edge-on views
       const O = [0, 0, 0], U = [0, 0, 0], V = [0, 0, 0]; O[i] = this.s; O[a] = this.min[a] - pad; O[b] = this.min[b] - pad; U[a] = this.max[a] - this.min[a] + 2 * pad; V[b] = this.max[b] - this.min[b] + 2 * pad;
       const nearest = () => {       // stencil 2 where the open cut is in front, 0 where the outside is
         gl.depthMask(true); gl.depthFunc(gl.LESS); gl.stencilFunc(gl.ALWAYS, 2, 255); gl.stencilOpSeparate(gl.FRONT, gl.KEEP, gl.KEEP, gl.ZERO); gl.stencilOpSeparate(gl.BACK, gl.KEEP, gl.KEEP, gl.REPLACE);
