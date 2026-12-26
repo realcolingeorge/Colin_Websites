@@ -58,9 +58,19 @@
       panelImage: '', panelDim: 0.8, panelBlur: 0,
       grain: 0.05, vignette: 0.45, ghost: 0.28, cutEdge: true, scanFrame: true,
       sway: true, swaySpeed: 1, parallax: true, pinPulse: true, xray: true, pinSize: 1,
+      interior: '3d', interiorRelief: 1, pinColors: 'category', catKey: true,
     }),
     scan: { axis: 'axial', axisToggle: true, length: 'medium' },
     announce: { enabled: true, itemId: '', sweep: true, days: 45, label: 'New' },
+    categories: [
+      { id: 'medicine', label: 'Medicine', color: '#ff6b6b' },
+      { id: 'research', label: 'Research & Engineering', color: '#5aa9ff' },
+      { id: 'work', label: 'Professional Experience', color: '#ffc145' },
+      { id: 'campus', label: 'Campus & Community', color: '#57d98a' },
+      { id: 'education', label: 'Education', color: '#9b7bff' },
+      { id: 'leadership', label: 'Leadership', color: '#ff7ac6' },
+      { id: 'personal', label: 'Beyond the Résumé', color: '#5fe3e0' },
+    ],
     pins: [],
     links: [],
   };
@@ -81,8 +91,13 @@
   CG.normalize = function (raw) {
     const c = deepFill(clone(raw || {}), CG.DEFAULTS);
     // the old timeline pin is retired
-    c.pins = (c.pins || []).filter((p) => !p.timeline).map((p) => deepFill(p, { id: CG.uid('pin'), region: 'dlpfc', side: 'l', pos: null, title: 'Untitled', date: '', end: '', image: '', imageAlt: '', gallery: [], panelImage: '', description: '', links: [], color: '', hidden: false, added: '' }));
+    c.pins = (c.pins || []).filter((p) => !p.timeline).map((p) => deepFill(p, { id: CG.uid('pin'), region: 'dlpfc', side: 'l', pos: null, title: 'Untitled', date: '', end: '', image: '', imageAlt: '', gallery: [], panelImage: '', description: '', links: [], color: '', categories: [], hidden: false, added: '' }));
+    c.categories = c.categories.map((k) => deepFill(k, { id: CG.uid('cat'), label: 'New category', color: '#7cc4ff' }));
+    for (const k of ['csf', 'paths', 'pathStyle', 'pathStrength', 'pathColor']) delete c.theme[k];   // retired
+    delete c.connections;
+    const cats = new Set(c.categories.map((k) => k.id));
     c.pins.forEach((p) => {
+      p.categories = p.categories.filter((id, i, all) => cats.has(id) && all.indexOf(id) === i);
       p.links = (p.links || []).map((l) => deepFill(l, { label: '', url: '', image: '' }));
       p.gallery = (p.gallery || []).filter((g) => g && g.src).map((g) => deepFill(g, { src: '', alt: '' }));
     });
@@ -91,6 +106,22 @@
     delete c.site.links;
     c.links = (c.links || []).map((l) => deepFill(l, { id: CG.uid('link'), label: '', url: '', image: '', caption: '' }));
     return c;
+  };
+
+  /* ------------------------------------------------------------ categories */
+  /* a pin's categories in order; the first is its main one and gives it its colour */
+  CG.pinCats = (c, p) => (p.categories || []).map((id) => c.categories.find((k) => k.id === id)).filter(Boolean);
+  CG.pinColor = function (c, p) {
+    const main = c.theme.pinColors === 'own' ? null : CG.pinCats(c, p)[0];
+    return main ? main.color : p.color || c.theme.pin;
+  };
+  /* every other pin that shares a category with p: [{ pin, cat }], grouped in p's category order */
+  CG.mates = function (c, p, pins) {
+    const mine = CG.pinCats(c, p);
+    return pins.filter((o) => o.id !== p.id).map((o) => {
+      const shared = mine.filter((k) => o.categories.includes(k.id));
+      return { pin: o, cat: shared.find((k) => k.id === o.categories[0]) || shared[0] };
+    }).filter((m) => m.cat).sort((a, b) => mine.indexOf(a.cat) - mine.indexOf(b.cat));
   };
 
   /* --------------------------------------------------------------- regions */

@@ -114,6 +114,7 @@ img { max-width: 100%; display: block; }
 .pin[data-state="cut"] .pin-ring { opacity: .7; transform: scale(1); }
 [data-pulse="on"] .pin[data-state="cut"] .pin-ring { animation: ring 2.2s var(--ease) infinite; }
 .pin.lab .pin-label, .pin.hover .pin-label, .pin.active .pin-label { opacity: 1; transform: none; }
+body.panel-open .pin:not(.hover) .pin-label { opacity: 0; }   /* the panel names it; hovering still labels the others */
 .pin.active .pin-dot { transform: scale(1.45); }
 .pin.active .pin-ring { opacity: 1; transform: scale(1.15); }
 .pin.is-new .pin-ring { opacity: .9; transform: scale(1); }
@@ -121,6 +122,27 @@ img { max-width: 100%; display: block; }
 .pin.is-draft .pin-dot { outline: 1.5px dashed var(--c); outline-offset: 3px; background: transparent; }
 .pin.offscreen { display: none; }
 @keyframes ring { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.9); opacity: 0; } }
+/* pins brought out by a group or by an open pin; the rest step back */
+.pin.dim .pin-dot, .pin.dim .pin-ring { opacity: .16; }
+.pin.dim:not(.hover) .pin-label { opacity: 0; }
+.pin.linked[data-state] { opacity: 1; }
+.pin.linked .pin-dot, .pin.linked[data-state] .pin-dot { opacity: .95; transform: scale(1.12); background: var(--c); box-shadow: 0 0 0 2px rgba(0,0,0,.35), 0 0 16px var(--c); }
+.pin.linked .pin-ring { border-color: var(--r, var(--c)); opacity: .75; transform: scale(.88); animation: none !important; }
+.pin.linked[data-state] .pin-hit { pointer-events: auto; }
+[data-mode="light"] .pin.linked[data-state] .pin-dot { box-shadow: 0 0 0 2px rgba(255,255,255,.85), 0 1px 8px rgba(0,0,0,.3); }
+
+/* the groups: what the colours mean, and a filter (pick one or several) */
+.key { position: absolute; left: calc(var(--pad) - 10px); bottom: calc(var(--pad) - 6px); z-index: 5; display: flex; flex-direction: column; align-items: flex-start; opacity: 0; visibility: hidden; }
+.key.ready { visibility: visible; }
+.key button { display: flex; align-items: center; gap: 9px; padding: 5px 10px; border-radius: 999px; border: 1px solid transparent; font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; line-height: 1.4;
+  text-transform: uppercase; color: var(--muted); transition: opacity .3s, color .2s, background .2s, border-color .2s; }
+.key i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); flex: none; transition: box-shadow .2s; }
+.key .off { opacity: .38; }
+.key button:hover { color: var(--text); background: var(--chip); opacity: 1; }
+.key [aria-pressed="true"] { color: var(--text); background: var(--chip); border-color: var(--c); }
+.key [aria-pressed="true"] i { box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 30%, transparent); }
+.key .key-all { order: -1; color: var(--accent); opacity: 0; pointer-events: none; visibility: hidden; }
+.key .key-all.show { opacity: 1; pointer-events: auto; visibility: visible; }
 
 /* ruler */
 .ruler { position: absolute; right: var(--pad); top: 50%; translate: 0 -50%; z-index: 4; height: min(60vh, 520px); display: flex; flex-direction: column; align-items: flex-end; gap: 12px; opacity: 0; transition: opacity .8s; }
@@ -143,6 +165,7 @@ body.panel-open .ruler { opacity: 0; pointer-events: none; }
 .ruler-pin { position: absolute; right: -5px; width: 9px; height: 9px; border-radius: 50%; translate: 0 -50%; background: var(--c, var(--pin));
   border: 2px solid var(--bg); transition: transform .2s; }
 .ruler-pin:hover, .ruler-pin.on { transform: scale(1.5); }
+.ruler-pin.dim:not(:hover) { opacity: .22; }
 .ruler-pin .tip { position: absolute; right: 16px; top: 50%; translate: 0 -50%; white-space: nowrap; font-size: 12px; padding: 4px 9px; border-radius: 6px;
   background: var(--panel); border: 1px solid var(--line); opacity: 0; pointer-events: none; transition: opacity .2s; }
 .ruler-pin:hover .tip { opacity: 1; }
@@ -222,6 +245,16 @@ body.panel-open .ruler { opacity: 0; pointer-events: none; }
 .p-nav button:hover { border-color: var(--accent); color: var(--text); }
 .p-nav button:disabled { opacity: .3; pointer-events: none; }
 
+/* connected pins */
+.p-net { margin-top: 30px; }
+.p-net h3 { display: flex; align-items: center; gap: 9px; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin: 0 0 6px; }
+.p-net h3:not(:first-child) { margin-top: 24px; }
+.p-net h3 i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); flex: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chips .chip:not(:has(i)) { padding-left: 10px; }
+.net-item { display: block; width: calc(100% + 20px); text-align: left; padding: 8px 10px; margin: 0 -10px; border-radius: 10px; font-size: 14.5px; line-height: 1.35; transition: background .2s; }
+.net-item:hover { background: var(--chip); }
+
 /* pictures + link tiles */
 .p-fig { cursor: zoom-in; }
 .p-gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 22px; }
@@ -280,6 +313,10 @@ body.panel-open .ruler { opacity: 0; pointer-events: none; }
   .nav { gap: 0; flex: none; margin-right: 8px; margin-top: -1px; }
   .ruler-track { width: 30px; }
   .ruler-ticks span, .ruler-label { display: none; }
+  .key { left: 10px; right: 10px; bottom: max(14px, env(safe-area-inset-bottom)); flex-direction: row; flex-wrap: wrap; gap: 2px; }
+  .key button { padding: 8px 10px; }
+  .key .key-all { order: 1; }
+  body.panel-open .key { visibility: hidden; }
   .ruler-read { font-size: 9.5px; right: 30px; }
   .hint-sep, .hint-sep + span { display: none; }
   .panel { top: auto; left: 0; width: 100%; height: 70vh; height: 70svh; border-left: 0; border-top: 1px solid var(--line); border-radius: 18px 18px 0 0; transform: translateY(102%); }

@@ -15,7 +15,7 @@
     if (props) for (const k in props) {
       const v = props[k];
       if (v == null || v === false) continue;
-      if (k === 'style' && typeof v === 'object') Object.assign(e.style, v);
+      if (k === 'style' && typeof v === 'object') for (const p in v) p.startsWith('--') ? e.style.setProperty(p, v[p]) : (e.style[p] = v[p]);
       else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
       else if (k === 'html') e.innerHTML = v;
       else if (k in e && typeof v !== 'string') e[k] = v;
@@ -257,7 +257,8 @@
 
   /* =============================================================== SIDE */
   const regionOf = (p) => CG.region(p.region);
-  const pinColor = (p) => p.color || A.c.theme.pin;
+  const pinColor = (p) => CG.pinColor(A.c, p);
+  const CATS = '@categories';   // the categories page sits in the Pins tab
   const annId = () => { const a = CG.announcement(A.c); return a ? a.item.id : null; };
   function renderSide() {
     const s = $('#side'); s.replaceChildren();
@@ -273,9 +274,10 @@
     const an = annId();
     s.append(h('div.side-head', null, h('h2', null, `Pins (${A.c.pins.length})`), h('button.btn.small.primary', { type: 'button', onclick: addPin }, '+ New pin')));
     const list = h('div.list');
+    list.append(sideItem({ title: 'Categories', sub: 'Names and colours', color: 'var(--accent)', hollow: true, sel: A.sel === CATS, onclick: () => select('pins', CATS) }));
     A.c.pins.forEach((p) => {
       const tags = []; if (p.hidden) tags.push('Draft'); if (p.id === an) tags.push('New');
-      list.append(sideItem({ title: p.title, sub: [CG.regionLabel(p), CG.fmtDate(p.date)].filter(Boolean).join(' · '), color: pinColor(p), sel: A.sel === p.id, tags, onclick: () => select('pins', p.id) }));
+      list.append(sideItem({ title: p.title, sub: [(CG.pinCats(A.c, p)[0] || {}).label, CG.regionLabel(p)].filter(Boolean).join(' · '), color: pinColor(p), sel: A.sel === p.id, tags, onclick: () => select('pins', p.id) }));
     });
     s.append(list);
     s.append(h('p.side-note', null, 'Click a pin on the preview to edit it.'));
@@ -304,7 +306,8 @@
     const tabChanged = tab !== A.tab;
     A.tab = tab; A.sel = id;
     renderAll(true);
-    if (tab === 'pins' && id) postNow({ type: 'cg:focus', id, open: false });
+    if (id === CATS) post({ type: 'cg:close' });
+    else if (tab === 'pins' && id) postNow({ type: 'cg:focus', id, open: false });
     else if (tab === 'links') postNow({ type: 'cg:open', view: 'links' });
     else if (tabChanged) post({ type: 'cg:close' });
   }
@@ -314,7 +317,8 @@
     const ed = $('#editor'); ed.replaceChildren();
     if (A.tab === 'pins') {
       const p = A.c.pins.find((x) => x.id === A.sel) || null;
-      if (!p) { A.sel = null; ed.append(pinsHome()); } else ed.append(pinEditor(p));
+      if (A.sel === CATS) ed.append(categoriesEditor());
+      else if (!p) { A.sel = null; ed.append(pinsHome()); } else ed.append(pinEditor(p));
     } else if (A.tab === 'links') {
       const l = A.c.links.find((x) => x.id === A.sel);
       ed.append(l ? linkEditor(l) : linksHome());
@@ -561,15 +565,15 @@
 
   /* ---------- pins ---------- */
   function addPin() {
-    const p = { id: CG.uid('pin'), region: 'dlpfc', side: 'l', pos: null, title: 'New pin', date: '', end: '', image: '', imageAlt: '', gallery: [], panelImage: '', description: '', links: [], color: '', hidden: false, added: nowISO() };
+    const p = { id: CG.uid('pin'), region: 'dlpfc', side: 'l', pos: null, title: 'New pin', date: '', end: '', image: '', imageAlt: '', gallery: [], panelImage: '', description: '', links: [], color: '', categories: [], hidden: false, added: nowISO() };
     A.c.pins.unshift(p);
     changed(); select('pins', p.id);
     setTimeout(() => { const t = $('#editor input.big'); if (t) { t.focus(); t.select(); } }, 30);
   }
   function pinsHome() {
     return h('div', null, h('div.ed-title', null, h('h1', null, 'Pins')),
-      h('div.step', null, h('p', { style: { margin: 0, color: 'var(--muted)' } }, 'Each pin is one thing you’ve done, placed in the part of the brain that fits it. Pick one on the left, or add a new one. Every pin needs four things: where it goes, a title, a picture if you want one, and a description.'),
-        h('div', { style: { marginTop: '14px' } }, h('button.btn.primary', { type: 'button', onclick: addPin }, '+ New pin'))));
+      h('div.step', null, h('p', { style: { margin: 0, color: 'var(--muted)' } }, 'Each pin is one thing you’ve done, placed in the part of the brain that fits it. Pick one on the left, or add a new one. Give it a title, a category and a description, plus a picture if you want one. Pins in the same category light up together when someone opens one.'),
+        h('div', { style: { marginTop: '14px' } }, h('button.btn.primary', { type: 'button', onclick: addPin }, '+ New pin'), ' ', h('button.btn', { type: 'button', onclick: () => select('pins', CATS) }, 'Edit categories'))));
   }
   function regionOptions() {
     const groups = new Map();
@@ -609,8 +613,11 @@
     // 2 · title
     wrap.append(h('div.step', null, h('h3', null, h('span.n', null, '2'), 'Title'), text(() => p.title, (v) => (p.title = v), { big: true, list: true, placeholder: 'e.g. Started research in the Quraishi Lab' })));
 
-    // 3 · picture
-    const picStep = h('div.step', null, h('h3', null, h('span.n', null, '3'), 'Pictures', h('span.opt', null, 'optional')));
+    // 3 · category
+    wrap.append(h('div.step', { id: 'pin-category' }, h('h3', null, h('span.n', null, '3'), 'Category'), categoryPicker(p)));
+
+    // 4 · picture
+    const picStep = h('div.step', null, h('h3', null, h('span.n', null, '4'), 'Pictures', h('span.opt', null, 'optional')));
     const altBox = h('div');
     const drawAlt = () => { altBox.replaceChildren(); if (p.image) altBox.append(field('Describe the picture (for screen readers)', text(() => p.imageAlt, (v) => (p.imageAlt = v), { placeholder: 'e.g. Me presenting a poster at…' }))); };
     picStep.append(field('Main picture', picture(() => p.image, (v) => { p.image = v; drawAlt(); }, 'pin'), 'Shown under the title in the side panel. Click it on the site to see it full screen.'), altBox,
@@ -618,20 +625,20 @@
     drawAlt();
     wrap.append(picStep);
 
-    // 4 · description
-    wrap.append(h('div.step', null, h('h3', null, h('span.n', null, '4'), 'Description'),
+    // 5 · description
+    wrap.append(h('div.step', null, h('h3', null, h('span.n', null, '5'), 'Description'),
       area(() => p.description, (v) => (p.description = v), { rows: 7, placeholder: 'What happened, what you did, why it matters.' }),
       h('div.hint', { style: { marginTop: '6px' }, html: 'Formatting: <code>**bold**</code> <code>*italic*</code> <code>[link text](https://…)</code>, a blank line starts a new paragraph, <code>- </code> starts a list.' })));
 
     {
-      wrap.append(h('div.step', null, h('h3', null, h('span.n', null, '5'), 'Links', h('span.opt', null, 'optional')),
+      wrap.append(h('div.step', null, h('h3', null, h('span.n', null, '6'), 'Links', h('span.opt', null, 'optional')),
         linksEditor(p.links), h('div.hint', { style: { marginTop: '8px' } }, 'Shown at the bottom of the pin’s side panel. Give a link a picture (the square on the left) and it becomes a card people can press; without one it’s a button.')));
       const more = h('details.step', { open: !!(p.date || p.panelImage) }, h('summary', null, 'Date, side-panel background & more'));
       more.append(dateField('When', () => p.date, (v) => (p.date = v), { hint: 'Shown under the title.' }), endField(() => p.end, (v) => (p.end = v)));
       more.append(field('Side-panel background for this pin', picture(() => p.panelImage, (v) => (p.panelImage = v), 'bg', { empty: 'Drop a background picture for this pin’s side panel' }), 'Optional. Overrides the side-panel background set in Look, just for this pin.'));
       const colBox = h('div');
       const drawCol = () => { colBox.replaceChildren(); if (p.color) colBox.append(color('Pin colour', () => p.color, (v) => (p.color = v))); };
-      more.append(toggle('Custom pin colour', 'Otherwise it uses the colour from Look', () => !!p.color, (v) => { p.color = v ? A.c.theme.accent : ''; drawCol(); renderSide(); }), colBox);
+      more.append(toggle('Custom pin colour', A.c.theme.pinColors === 'own' ? 'Otherwise it uses the colour from Look' : 'Only used if the pin has no category, or if Look → Colours → Pin colours is set to “Each pin’s own”', () => !!p.color, (v) => { p.color = v ? A.c.theme.accent : ''; drawCol(); renderSide(); }), colBox);
       more.append(toggle('Draft (hidden from visitors)', 'Still shows in this preview with a dashed outline', () => p.hidden, (v) => { p.hidden = v; renderSide(); }));
       drawCol();
       wrap.append(more);
@@ -641,6 +648,51 @@
         h('span.spacer'),
         h('button.btn.small.danger', { type: 'button', onclick: async () => { if ((await ask('Delete this pin?', `“${p.title}” will be removed. You can still get it back from a backup (Publish tab) after saving.`, ['Cancel', 'Delete'])) === 1) { A.c.pins.splice(A.c.pins.indexOf(p), 1); if (A.c.announce.itemId === p.id) A.c.announce.itemId = ''; A.sel = null; changed(); renderAll(true); } } }, 'Delete pin')));
     }
+    return wrap;
+  }
+
+  /* ---------- categories ---------- */
+  const usedBy = (id) => A.c.pins.filter((p) => p.categories.includes(id)).length;
+  const showPin = (p) => postNow({ type: 'cg:focus', id: p.id, open: false });
+  function categoryPicker(p) {
+    const box = h('div');
+    const done = () => { draw(); changed(); showPin(p); };
+    const draw = () => {
+      const main = p.categories[0] || '';
+      const sel = h('select', { 'aria-label': 'Main category' }, h('option', { value: '' }, 'No category'), ...A.c.categories.map((k) => h('option', { value: k.id }, k.label)));
+      sel.value = main;
+      sel.addEventListener('change', () => { p.categories = sel.value ? [sel.value, ...p.categories.slice(1).filter((id) => id !== sel.value)] : []; done(); });
+      box.replaceChildren(field('Main category', sel, 'Sets the pin’s colour.'));
+      if (main) box.append(field('Also belongs to', h('div.cat-chips', null, ...A.c.categories.filter((k) => k.id !== main).map((k) => {
+        const on = p.categories.includes(k.id);
+        return h('button.cat-chip' + (on ? '.on' : ''), { type: 'button', 'aria-pressed': String(on), style: { '--c': k.color }, onclick: () => { p.categories = on ? p.categories.filter((id) => id !== k.id) : [...p.categories, k.id]; done(); } }, h('i'), k.label);
+      })), 'Optional. The pin lights up with each of these groups.'));
+      box.append(h('button.linkish', { type: 'button', onclick: () => select('pins', CATS) }, 'Edit category names and colours'));
+    };
+    draw();
+    return box;
+  }
+  function categoriesEditor() {
+    const wrap = h('div'), step = h('div.step');
+    const draw = () => {
+      step.replaceChildren(h('h3', null, 'Categories'));
+      A.c.categories.forEach((k, i) => {
+        const n = usedBy(k.id), move = (d) => { const l = A.c.categories; [l[i], l[i + d]] = [l[i + d], l[i]]; draw(); changed(); };
+        const col = h('input', { type: 'color', value: k.color, 'aria-label': 'Colour of ' + k.label });
+        col.addEventListener('input', () => { k.color = col.value; changed(); });
+        step.append(h('div.cat-row', null, h('div.color', null, col), text(() => k.label, (v) => (k.label = v), { placeholder: 'Category name' }),
+          h('span.hint', null, n + (n === 1 ? ' pin' : ' pins')),
+          h('button.icon-btn', { type: 'button', title: 'Move up', disabled: !i, onclick: () => move(-1) }, '↑'),
+          h('button.icon-btn', { type: 'button', title: 'Move down', disabled: i === A.c.categories.length - 1, onclick: () => move(1) }, '↓'),
+          h('button.icon-btn', { type: 'button', title: 'Remove category', onclick: async () => {
+            if (n && (await ask('Remove this category?', `“${k.label}” will be taken off ${n} pin${n === 1 ? '' : 's'}. The pins themselves stay.`, ['Cancel', 'Remove'])) !== 1) return;
+            A.c.categories.splice(A.c.categories.indexOf(k), 1); A.c.pins.forEach((p) => (p.categories = p.categories.filter((id) => id !== k.id))); draw(); changed();
+          } }, '×')));
+      });
+      step.append(h('button.btn.small', { type: 'button', style: { marginTop: '6px' }, onclick: () => { A.c.categories.push({ id: CG.uid('cat'), label: 'New category', color: '#c8d3df' }); draw(); changed(); const t = step.querySelectorAll('.cat-row input[type=text]'); t[t.length - 1].focus(); t[t.length - 1].select(); } }, '+ Add category'));
+    };
+    draw();
+    wrap.append(h('div.ed-title', null, h('h1', null, 'Categories')), h('p.ed-sub', null, 'Visitors can click one or several of these at the bottom of the page to highlight just those pins, and opening a pin brings out the others in its categories. The order here is the order on the site.'), step);
     return wrap;
   }
 
@@ -786,11 +838,15 @@
       h('div.grid2', null, color('Accent', () => t.accent, (v) => (t.accent = v)), color('Pins', () => t.pin, (v) => (t.pin = v)),
         color('Background', () => t.bg, (v) => (t.bg = v)), color('Background glow', () => t.bg2, (v) => (t.bg2 = v)),
         color('Text', () => t.text, (v) => (t.text = v)), color('Brain', () => t.brainColor, (v) => (t.brainColor = v))),
+      field('Pin colours', seg([['category', 'By category'], ['own', 'Each pin’s own']], () => t.pinColors, (v) => { t.pinColors = v; renderSide(); })),
+      toggle('Category list', 'At the bottom of the page. It shows what the colours mean, and visitors click it to highlight groups', () => t.catKey, (v) => (t.catKey = v)),
       field('Light or dark interface', seg([['dark', 'Dark'], ['light', 'Light']], () => t.mode, (v) => (t.mode = v)))));
 
     wrap.append(h('div.step', { id: 'look-brain' }, h('h3', null, 'Brain & slice'),
       field('Surface', seg(Object.entries(CG.BRAIN_STYLES).map(([k, s]) => [k, s.label]), () => t.brainStyle, (v) => (t.brainStyle = v))),
       field('Slice colours', seg(Object.entries(CG.SLICE_MAPS).map(([k, s]) => [k, s.label]), () => t.sliceMap, (v) => (t.sliceMap = v))),
+      field('Inside of the brain', seg([['3d', '3D'], ['flat', 'Flat slice']], () => t.interior, (v) => (t.interior = v)), '3D opens the ventricles and folds up as real hollows. Flat slice is the original look.'),
+      slider('Depth of the cut surface (3D)', 0.4, 2, 0.05, () => t.interiorRelief, (v) => (t.interiorRelief = v), (v) => v.toFixed(2) + '×'),
       slider('Slice contrast', 0.6, 1.8, 0.05, () => t.sliceContrast, (v) => (t.sliceContrast = v), (v) => v.toFixed(2)),
       slider('Ghost of the part you’ve scrolled past', 0, 0.8, 0.02, () => t.ghost, (v) => (t.ghost = v), (v) => (v ? Math.round(v * 100) + '%' : 'off')),
       toggle('Outline where the plane cuts', null, () => t.cutEdge, (v) => (t.cutEdge = v)),
@@ -907,6 +963,8 @@
     add(c.site.name && c.site.name !== 'Your Name', 'Your name is set.', null);
     const noDesc = c.pins.filter((p) => !p.description.trim());
     add(!noDesc.length, noDesc.length ? `${noDesc.length} pin${noDesc.length > 1 ? 's have' : ' has'} no description.` : 'Every pin has a description.', noDesc[0] ? go('pins', noDesc[0].id, 'Fix') : null);
+    const noCat = c.pins.filter((p) => !p.hidden && !p.categories.length);
+    if (noCat.length) add(false, `${noCat.length} pin${noCat.length > 1 ? 's have' : ' has'} no category, so ${noCat.length > 1 ? 'they won’t' : 'it won’t'} light up with any group.`, go('pins', noCat[0].id, 'Fix'));
     const drafts = c.pins.filter((p) => p.hidden);
     if (drafts.length) add(true, `${drafts.length} pin${drafts.length > 1 ? 's are drafts' : ' is a draft'} (hidden from visitors): ${drafts.map((p) => p.title).join(', ')}.`, null);
     const emptyLinks = c.links.filter((l) => !l.url);

@@ -19,6 +19,8 @@
     dragYaw: 0, dragPitch: 0, lastInteract: -1e9, t0: performance.now(),
     yaw: 0, pitch: 0, shiftX: 0, shiftY: 0, needs: true,
     panel: null, panelStack: [], scrollAnim: null, mouse: [0, 0], ann: null,
+    groups: new Set(),       // categories picked in the key; empty = none
+    calm: 1, idle: 1, swayT: 0, par: [0, 0], still: false,
   };
 
   /* ================================================================ content */
@@ -61,7 +63,8 @@
     buildAxes();
     // pins
     S.pins = c.pins.filter((p) => PREVIEW || !p.hidden);
-    if (S.view) { S.view.setTheme(t); buildPins(); buildRuler(); }
+    if (S.view) { S.view.setTheme(t); buildPins(); buildRuler(); setActivePin(S.active); }
+    buildKey();
     setupAnnouncement();
     if (S.panel) refreshPanel();
     S.needs = true;
@@ -138,7 +141,7 @@
   const cancelScrollAnim = () => { if (S.scrollAnim) { cancelAnimationFrame(S.scrollAnim.raf); S.scrollAnim = null; } };
 
   /* ================================================================== pins */
-  function pinColor(p) { return p.color || S.c.theme.pin; }
+  const pinColor = (p) => CG.pinColor(S.c, p);
   function buildPins() {
     const box = $('.pins'); box.innerHTML = ''; S.pinEls.clear();
     const annId = S.ann && S.ann.kind === 'pin' ? S.ann.item.id : null;
@@ -182,13 +185,50 @@
       o.e.style.transform = `translate3d(${pr.x.toFixed(1)}px,${pr.y.toFixed(1)}px,0)`;
     });
     // label only the (up to two) pins closest to the slice, so it never gets crowded
-    const near = [...S.pinEls.values()].filter((o) => o.state === 'cut' && o.sd > -4.5).sort((a, b) => Math.abs(a.sd + 1) - Math.abs(b.sd + 1)).slice(0, 2);
+    const near = [...S.pinEls.values()].filter((o) => !o.dim && o.state === 'cut' && o.sd > -4.5).sort((a, b) => Math.abs(a.sd + 1) - Math.abs(b.sd + 1)).slice(0, 2);
     S.pinEls.forEach((o) => o.e.classList.toggle('lab', near.includes(o)));
   }
   function setActivePin(id) {
     S.active = id;
     S.pinEls.forEach((o) => o.e.classList.toggle('active', o.p.id === id));
     document.querySelectorAll('.ruler-pin').forEach((r) => r.classList.toggle('on', r.dataset.id === id));
+    updateGroups();
+  }
+
+  /* ================================================================ groups */
+  /* The key at the bottom doubles as a filter: pick one or more categories and only their pins stand out.
+     With nothing picked, opening a pin brings out the others in its own categories. */
+  function updateGroups() {
+    const known = new Set(S.c.categories.map((k) => k.id));
+    S.groups.forEach((id) => { if (!known.has(id)) S.groups.delete(id); });
+    const open = S.active && S.pins.find((p) => p.id === S.active), picked = S.groups.size > 0;
+    const focus = picked ? S.groups : new Set(open ? open.categories : []);
+    const shown = new Map(S.pins.map((p) => [p.id, CG.pinCats(S.c, p).filter((k) => focus.has(k.id))]));
+    const on = picked || S.pins.some((p) => p !== open && shown.get(p.id).length);
+    S.pinEls.forEach((o) => {
+      const mine = shown.get(o.p.id), self = o.p.id === S.active;
+      o.dim = on && !mine.length && !self;
+      o.e.classList.toggle('linked', on && mine.length > 0 && !self); o.e.classList.toggle('dim', o.dim);
+      o.e.style.setProperty('--r', (mine.find((k) => k.id === o.p.categories[0]) || mine[0] || { color: pinColor(o.p) }).color);   // the ring shows the group, the dot stays the pin's own colour
+    });
+    document.querySelectorAll('.ruler-pin').forEach((r) => { const o = S.pinEls.get(r.dataset.id); r.classList.toggle('dim', !!o && o.dim); });
+    document.querySelectorAll('.key [data-id]').forEach((b) => { const id = b.dataset.id; b.setAttribute('aria-pressed', String(S.groups.has(id))); b.classList.toggle('off', focus.size > 0 && !focus.has(id)); });
+    const all = $('.key-all'); if (all) all.classList.toggle('show', picked);
+    S.needs = true;
+  }
+  function pickGroups(ids) { S.groups = new Set(ids); updateGroups(); }
+  function buildKey() {
+    const box = $('.key'); box.innerHTML = '';
+    const used = S.c.categories.filter((k) => S.pins.some((p) => p.categories.includes(k.id)));
+    box.hidden = !S.c.theme.catKey || !used.length;
+    if (box.hidden) S.groups.clear();
+    used.forEach((k) => {
+      const b = el('button', '', `<i></i>${esc(k.label)}`); b.type = 'button'; b.dataset.id = k.id; b.style.setProperty('--c', k.color);
+      b.onclick = () => { const g = new Set(S.groups); if (!g.delete(k.id)) g.add(k.id); pickGroups(g); };
+      box.appendChild(b);
+    });
+    const all = el('button', 'key-all', 'Show all'); all.type = 'button'; all.onclick = () => pickGroups([]); box.appendChild(all);
+    updateGroups();
   }
 
   /* ================================================================= ruler */
@@ -213,11 +253,11 @@
     });
     const dir = { axial: ['Top', 'Bottom'], coronal: ['Front', 'Back'], sagittal: ['Left', 'Right'] }[S.axis];
     $('.ruler-label').innerHTML = `${ax.label} · ${dir[0]} → ${dir[1]}`;
-    $('.ruler').classList.add('ready');
+    $('.ruler').classList.add('ready'); S.trackH = 0;
   }
   function updateRuler() {
     const v = S.view, ax = CG.AXES[S.axis], [a, b] = v.axisRange(S.axis);
-    const track = $('.ruler-track'), h = track.clientHeight;
+    const h = S.trackH || (S.trackH = $('.ruler-track').clientHeight);
     const t = Math.min(1, Math.max(0, (v.s - a) / (b - a)));
     $('.ruler-head').style.transform = `translateY(${(t * h).toFixed(1)}px)`;
     const inside = v.s <= v.max[ax.idx] + 2 && v.s >= v.min[ax.idx] - 0.5;
@@ -247,7 +287,7 @@
     cv.addEventListener('pointerdown', (e) => { down = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false, type: e.pointerType }; });
     window.addEventListener('pointermove', (e) => {
       S.mouse = [e.clientX / window.innerWidth - 0.5, e.clientY / window.innerHeight - 0.5];
-      if (!down || e.pointerId !== down.id) { if (S.c.theme.parallax) S.needs = true; return; }
+      if (!down || e.pointerId !== down.id) return;
       const dx = e.clientX - down.x, dy = e.clientY - down.y;
       if (!down.moved && Math.hypot(dx, dy) > 4) { down.moved = true; cv.classList.add('dragging'); try { cv.setPointerCapture(e.pointerId); } catch (_) {} }
       if (down.moved) {
@@ -268,6 +308,7 @@
   function showPanel(view, push) {
     if (push && S.panel) S.panelStack.push(S.panel); else if (!push) S.panelStack = [];
     S.panel = view;
+    if (view.type !== 'pin') setActivePin(null);
     renderPanel();
     const p = panelEl();
     p.classList.add('open'); p.setAttribute('aria-hidden', 'false'); document.body.classList.add('panel-open');
@@ -287,7 +328,7 @@
   function back() {
     const prev = S.panelStack.pop();
     if (!prev) return closePanel();
-    S.panel = prev; renderPanel();
+    S.panel = prev; setActivePin(prev.type === 'pin' ? prev.id : null); renderPanel();
   }
   function refreshPanel() {
     if (!S.panel) return;
@@ -340,7 +381,8 @@
     if (!p) return;
     const r = CG.region(p.region) || { fn: '' };
     const head = el('div', '');
-    head.innerHTML = `<span class="chip" style="--c:${esc(pinColor(p))}"><i></i>${esc(CG.regionLabel(p))}</span>
+    const cats = CG.pinCats(S.c, p);
+    head.innerHTML = `<div class="chips"><span class="chip"${cats.length ? '>' : ` style="--c:${esc(pinColor(p))}"><i></i>`}${esc(CG.regionLabel(p))}</span>${cats.map((k) => `<span class="chip" style="--c:${esc(k.color)}"><i></i>${esc(k.label)}</span>`).join('')}</div>
       ${r.fn ? `<p class="p-fn">${esc(r.fn)}</p>` : ''}
       <h2 class="p-title">${esc(p.title)}</h2>
       ${p.date || p.end ? `<div class="p-date">${esc(CG.fmtRange(p.date, p.end))}</div>` : ''}`;
@@ -376,6 +418,21 @@
       const lk = el('div', 'p-links');
       plain.forEach((l) => { const a = el('a', 'btn', esc(l.label || CG.domain(l.url)) + (CG.isExternal(l.url) ? ' ↗' : '')); a.href = CG.safeUrl(l.url); if (CG.isExternal(l.url)) { a.target = '_blank'; a.rel = 'noopener'; } lk.appendChild(a); });
       box.appendChild(lk);
+    }
+    // the other pins in its categories
+    const mates = CG.mates(S.c, p, S.pins);
+    if (mates.length) {
+      const sec = el('div', 'p-net'); let group;
+      mates.forEach(({ pin: o, cat }) => {
+        if (cat !== group) { group = cat; const t = el('h3', '', `<i></i>Also in ${esc(cat.label)}`); t.style.setProperty('--c', cat.color); sec.appendChild(t); }
+        const b = el('button', 'net-item', esc(o.title)); b.type = 'button';
+        const name = (v) => () => { const q = S.pinEls.get(o.id); if (q) q.e.classList.toggle('hover', v); };
+        b.addEventListener('pointerenter', name(true)); b.addEventListener('pointerleave', name(false));
+        b.addEventListener('focus', name(true)); b.addEventListener('blur', name(false));
+        b.onclick = () => { name(false)(); flyTo(o, true, true); };
+        sec.appendChild(b);
+      });
+      box.appendChild(sec);
     }
     // prev / next in scan order
     const order = timeOrder(), i = order.findIndex((x) => x.id === p.id);
@@ -490,50 +547,66 @@
   }
 
   /* ================================================================= loop */
-  let last = performance.now(), frames = [], dprCap = 1.75;
+  let last = performance.now(), slow = [], intro = -1;
   function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    const v = S.view, c = S.c, t = c.theme, ax = CG.AXES[S.axis];
+    requestAnimationFrame(frame);
+    if (now - last < 10.5) return;             // 60 a second is plenty on faster screens
+    const gap = now - last, dt = Math.min(0.05, gap / 1000); last = now;
+    const v = S.view, t = S.c.theme, ax = CG.AXES[S.axis];
     if (!v) return;
     const sTarget = sFromProgress(S.progress);
     const ds = Math.abs(sTarget - v.s);
     v.s = ds < 0.02 ? sTarget : damp(v.s, sTarget, 7.5, dt);
-    // camera
-    const time = (now - S.t0) / 1000;
-    const idle = Math.min(1, Math.max(0, (now - S.lastInteract - 4000) / 3000));
-    const swayOn = t.sway && !reduced;
-    const sp = t.swaySpeed || 1;
-    const swayYaw = swayOn ? Math.sin(time * 0.13 * sp) * 16 * idle : 0;
-    const swayPitch = swayOn ? Math.sin(time * 0.09 * sp + 1.3) * 3.5 * idle : 0;
-    const par = t.parallax && !reduced ? S.mouse : [0, 0];
-    const yawT = ax.yaw + S.dragYaw + swayYaw - par[0] * 7;
-    const pitchT = ax.pitch + S.dragPitch + swayPitch + par[1] * 5;
+    // The brain sways gently and leans toward the cursor. While a pin is open it comes to rest, so there is time to read.
+    const open = !!S.panel, calm = !!S.active;
+    S.calm = damp(S.calm, calm ? 0 : 1, 3, dt); if (S.calm < 0.01) S.calm = 0;
+    const rest = Math.min(1, Math.max(0, (now - S.lastInteract - 4000) / 3000));
+    S.idle = rest < S.idle ? rest : calm ? S.idle : damp(S.idle, rest, 1.5, dt);
+    const swayOn = t.sway && !reduced, sp = t.swaySpeed || 1;
+    if (swayOn) S.swayT += dt * S.calm;
+    if (!calm) S.par = t.parallax && !reduced ? S.mouse : [0, 0];
+    const swayYaw = swayOn ? Math.sin(S.swayT * 0.13 * sp) * 16 * S.idle : 0;
+    const swayPitch = swayOn ? Math.sin(S.swayT * 0.09 * sp + 1.3) * 3.5 * S.idle : 0;
+    const yawT = ax.yaw + S.dragYaw + swayYaw - S.par[0] * 7;
+    const pitchT = ax.pitch + S.dragPitch + swayPitch + S.par[1] * 5;
+    const y0 = v.yaw, p0 = v.pitch;
     v.yaw = damp(v.yaw, yawT, 5, dt); v.pitch = damp(v.pitch, pitchT, 5, dt);
     // layout: make room for the panel
-    const open = !!S.panel;
     const sx = open && !isMobile() ? -Math.min(0.5, 460 / window.innerWidth) : 0;
     const sy = open && isMobile() ? 0.66 : isMobile() ? 0.08 : 0;
     v.shiftX = damp(v.shiftX, sx, 6, dt); v.shiftY = damp(v.shiftY, sy, 6, dt);
     const zT = isMobile() ? (open ? 0.62 : 0.92) : (open ? 0.86 : 0.8);
     v.zoom = damp(v.zoom, zT, 6, dt);
-    const moving = ds > 0.02 || Math.abs(yawT - v.yaw) > 0.01 || Math.abs(pitchT - v.pitch) > 0.01 || Math.abs(sx - v.shiftX) > 0.001 || Math.abs(sy - v.shiftY) > 0.001 || Math.abs(zT - v.zoom) > 0.001;
-    if (moving || S.needs || swayOn) {
-      S.needs = false;
-      if (stageVisible) { v.render(); updatePins(); updateRuler(); }
-      adapt(dt);
+    const moving = ds > 0.02 || Math.abs(yawT - v.yaw) > 0.01 || Math.abs(pitchT - v.pitch) > 0.01 || Math.abs(sx - v.shiftX) > 0.001 || Math.abs(sy - v.shiftY) > 0.001 || Math.abs(zT - v.zoom) > 0.001 || (swayOn && S.calm > 0);
+    if (stageVisible) {
+      const settle = !moving && !S.still;     // one last sharp picture when it comes to rest
+      // swaying on its own shifts less than a pixel per frame, so every other frame is enough
+      const gentle = moving && !S.needs && ds <= 0.02 && Math.abs(v.yaw - y0) < 0.1 && Math.abs(v.pitch - p0) < 0.06 && Math.abs(zT - v.zoom) <= 0.001 && Math.abs(sx - v.shiftX) <= 0.001;
+      S.skip = gentle && !S.skip;
+      if (!S.skip && (moving || S.needs || settle)) { v.render(!moving); updatePins(); updateRuler(); S.needs = false; pace(gap); }
+      S.still = !moving;
     }
     // intro fades out as the cut starts
-    const k = 1 - smooth(0, P0 * 1.3, S.progress);
-    const intro = $('.intro');
-    intro.style.opacity = k.toFixed(3); intro.style.transform = `translateY(${((1 - k) * -18).toFixed(1)}px)`;
-    requestAnimationFrame(frame);
+    const k = +(1 - smooth(0, P0 * 1.3, S.progress)).toFixed(3);
+    if (k !== intro) { intro = k; const e = $('.intro'); e.style.opacity = k; e.style.transform = `translateY(${((1 - k) * -18).toFixed(1)}px)`; const g = $('.key'); g.style.opacity = 1 - k; g.classList.toggle('ready', k < 0.5); }
   }
-  function adapt(dt) {
-    frames.push(dt);
-    if (frames.length < 90) return;
-    frames.sort((a, b) => a - b);
-    const med = frames[45]; frames = [];
-    if (med > 0.03 && dprCap > 1) { dprCap = Math.max(1, dprCap - 0.35); S.view.opts.dprCap = dprCap; S.needs = true; }
+  /* On retina screens the moving brain is drawn at about 3 megapixels, less if frames still arrive late; at rest it is always sharp. */
+  const BUDGET = 2.8e6;
+  let budget = BUDGET, late = 0, before = 0, settled = false;
+  function pace(gap) {
+    const v = S.view;
+    if (gap > 0 && gap < 120 && !settled) slow.push(gap);
+    if (slow.length >= 45) {
+      const mid = slow.sort((a, b) => a - b)[22]; slow = [];
+      late = mid > 21 ? late + 1 : 0;
+      if (late >= 2) {
+        // if drawing fewer pixels did not help, pixels were not the problem (low-power mode, a busy computer): go back to sharp and leave it
+        if (before && mid > before * 0.93) { budget = BUDGET; settled = true; }
+        else if (budget > 0.9e6) { before = mid; budget *= 0.75; } else settled = true;
+        v.fine = budget > 1.7e6; late = 0;
+      }
+    }
+    v.scale = Math.min(1, Math.sqrt(budget / v.pixels()));
   }
   let stageVisible = true;
 
@@ -544,11 +617,11 @@
       if (S.panel && S.panel.type === b.dataset.open) return closePanel();
       showPanel({ type: b.dataset.open });
     }));
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.panel) closePanel(); });
+    document.addEventListener('keydown', (e) => { if (e.key !== 'Escape') return; if (S.panel) closePanel(); else if (S.groups.size) pickGroups([]); });
     $('.foot-top').addEventListener('click', (e) => { e.preventDefault(); scrollToProgress(0); });
     $('.brand').addEventListener('click', (e) => { e.preventDefault(); scrollToProgress(0); });
     window.addEventListener('scroll', () => { readProgress(); if (S.progress > 0.004) $('.hint').style.opacity = 0; }, { passive: true });
-    window.addEventListener('resize', () => { S.needs = true; S.pinsDirty = true; });
+    window.addEventListener('resize', () => { S.needs = true; S.pinsDirty = true; S.trackH = 0; if (S.view) S.view.resized = true; });
     readProgress();
     if (PREVIEW) setupPreview();
     try {
@@ -558,9 +631,10 @@
       S.view.axis = S.axis; S.view.s = S.view.axisRange(S.axis)[0];
       S.view.setTheme(S.c.theme);
       buildPins(); buildRuler(); setupDrag(); rulerDrag();
+      pace(0); S.view.warm();   // compile and prepare everything while the loader is still showing
       new IntersectionObserver((en) => { stageVisible = en[0].isIntersecting; if (stageVisible) S.needs = true; }).observe($('.stage'));
       cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); });
-      requestAnimationFrame((t) => { last = t; frame(t); });
+      requestAnimationFrame((t) => { last = t; requestAnimationFrame(frame); });
       requestAnimationFrame(() => { cv.classList.add('ready'); $('.loader').classList.add('done'); });
       setupAnnouncement();
       setTimeout(() => maybeSweep(false), 900);

@@ -1,8 +1,8 @@
 # Your brain-scan website
 
-Visitors land on a 3D brain. Scrolling moves an MRI-style cutting plane down through it, and the slice on the cut face is a real T1 MRI. Pins sit in the regions that match each accomplishment. They light up and show a label as the slice reaches them, and clicking one slides in a side panel with its story, pictures and links. Your latest update drifts across the background the first time someone visits.
+Visitors land on a 3D brain. Scrolling moves an MRI-style cutting plane down through it, and the slice on the cut face is a real T1 MRI. Pins sit in the regions that match each accomplishment. They light up and show a label as the slice reaches them, and clicking one slides in a side panel with its story, pictures and links. The inside is 3D too: the ventricles and folds open up as real hollows. Every pin belongs to one or more colour-coded categories: click one or several in the list at the bottom of the page and only those pins are highlighted. Your latest update drifts across the background the first time someone visits.
 
-Everything is plain files: no build step, no server, nothing to install. The whole page is about 420 KB, and the brain is a pre-built mesh rather than something computed on the visitor's machine, so it runs smoothly on ordinary laptops and phones.
+Everything is plain files: no build step, no server, nothing to install. The whole page is about 440 KB, and the brain is a pre-built mesh rather than something computed on the visitor's machine, so it runs smoothly on ordinary laptops and phones.
 
 ```
 index.html          the site
@@ -29,15 +29,18 @@ You can double-click `index.html` at any time to see the real site locally. The 
 
 ### Adding a pin
 
-*Pins* tab → **+ New pin**, then the four steps:
+*Pins* tab → **+ New pin**, then the steps:
 
 1. **Where in the brain**: pick a region (each has a one-line description of what it does). Click the three MRI slices to fine-tune the spot, or scroll on a slice to move through it. **Onto surface** moves the pin onto the outside of the brain, so it's visible before anyone scrolls.
 2. **Title**
-3. **Pictures** (optional): a **main picture** shown under the title, plus **more pictures** (as many as you like) shown as a grid. Visitors can click any of them to see it full screen. Every picture is resized and converted to WebP automatically, so a 5 MB phone photo becomes about 200 KB, and location data (GPS) is removed.
-4. **Description**: `**bold**`, `*italic*`, `[link text](https://…)`, a blank line for a new paragraph, `- ` for a list.
-5. **Links** (optional): shown at the bottom of the side panel. Click the small square next to a link to give it a picture; it then becomes a card people can press (great for a paper, poster or project page). Without a picture it's a plain button. Press 📎 to attach a PDF instead of typing an address.
+3. **Category**: the main category gives the pin its colour. Tick others under *Also belongs to* if it fits more than one.
+4. **Pictures** (optional): a **main picture** shown under the title, plus **more pictures** (as many as you like) shown as a grid. Visitors can click any of them to see it full screen. Every picture is resized and converted to WebP automatically, so a 5 MB phone photo becomes about 200 KB, and location data (GPS) is removed.
+5. **Description**: `**bold**`, `*italic*`, `[link text](https://…)`, a blank line for a new paragraph, `- ` for a list.
+6. **Links** (optional): shown at the bottom of the side panel. Click the small square next to a link to give it a picture; it then becomes a card people can press (great for a paper, poster or project page). Without a picture it's a plain button. Press 📎 to attach a PDF instead of typing an address.
 
-Under **Date, side-panel background & more**: the date shown under the title, a background picture just for this pin's side panel, a custom pin colour, and **Draft**, which hides a pin from visitors while you work on it.
+To rename, recolour, reorder, add or remove categories, open **Categories** at the top of the pin list.
+
+Under **Date, side-panel background & more**: the date shown under the title, a background picture just for this pin's side panel, a custom pin colour (used if the pin has no category, or if *Look → Pin colours* is set to *Each pin's own*), and **Draft**, which hides a pin from visitors while you work on it.
 
 Click a pin in the preview to jump to its editor.
 
@@ -53,7 +56,7 @@ In any pin, press **Announce**. Visitors then see it drift across the background
 
 ### Look
 
-Theme presets, colours (accent, pins, background, text, brain), brain surface style, slice colour map and contrast, how visible the cut-away "ghost" is, a **page background picture** and a **side-panel background picture** (each with darken and blur), sway, cursor tilt, pin pulse, film grain, vignette, fonts, the starting scan direction (top→bottom, front→back, left→right), and how long the scroll is. None of these change the structure of the site.
+Theme presets, colours (accent, pins, background, text, brain), brain surface style, slice colour map and contrast, the **inside of the brain** (3D or the original flat slice, how deep the relief is), whether pins are coloured by category, the clickable category list, how visible the cut-away "ghost" is, a **page background picture** and a **side-panel background picture** (each with darken and blur), sway, cursor tilt, pin pulse, film grain, vignette, fonts, the starting scan direction (top→bottom, front→back, left→right), and how long the scroll is. None of these change the structure of the site.
 
 ### Site info
 
@@ -106,6 +109,19 @@ Both work the same way and have free tiers: sign in with GitHub, import the repo
 - **Accessibility**: visitors who set "reduce motion" get no sway and no drifting text. Pins are real buttons and work with the keyboard, and Esc closes panels.
 - **Deep links**: opening a pin puts its ID in the address bar (e.g. `…/#pin-research`), so you can send someone straight to one pin.
 - **Hand-editing**: `content/content.js` is plain JSON after the `=`. You can edit it in any text editor if you need to, but keep the editor closed while you do.
+
+## Going back to the version before the 3D interior
+
+- **Just the look**: in the editor, *Look → Brain & slice → Flat slice*, and in *Look → Colours* set *Pin colours* to *Each pin's own* and turn off *Category list*. The brain is then drawn exactly as before, with your original pin colours.
+- **All of the code**: the old version is marked in git as `before-3d-interior`. In Terminal, in this folder: `git checkout before-3d-interior -- index.html admin.html assets README.md`. Your words, pins and pictures in `content/` are not touched.
+
+### Getting the neurons between pins back
+
+The version that drew neurons between pins of the same category is marked `before-group-filter`: `git checkout before-group-filter -- index.html admin.html assets README.md`. (`before-neurons` is the one before that, with plain fibre bundles.) These commands overwrite the current code, so commit it first if you want to keep it.
+
+## How it stays smooth
+
+The brain is only redrawn when it moves, and it comes to rest while a pin is open. While it moves it is drawn at about 3 megapixels, and lower still if a device can't keep up; at rest it is always drawn sharp.
 
 ## If something looks wrong
 

@@ -22,7 +22,7 @@ window.SITE_CONTENT = {
     "pin": "#ffb35c",
     "brainStyle": "porcelain",
     "brainColor": "#d8d2cc",
-    "sliceMap": "bone",
+    "sliceMap": "gray",
     "sliceContrast": 1,
     "font": "editorial",
     "bgImage": "",
@@ -49,14 +49,83 @@ window.SITE_CONTENT = {
     "length": "medium"
   },
   "announce": {
-    "enabled": true,
-    "itemId": "pin-nobre",
-    "at": "2026-11-28T22:00:00.000Z",
+    "enabled": false,
+    "itemId": "pin-g9l5vwkrk",
+    "at": "2026-12-25T05:51:31.319Z",
     "sweep": true,
     "days": 45,
     "label": "New"
   },
+  "categories": [
+    {
+      "id": "medicine",
+      "label": "Medicine",
+      "color": "#ff6b6b"
+    },
+    {
+      "id": "research",
+      "label": "Research & Engineering",
+      "color": "#5aa9ff"
+    },
+    {
+      "id": "work",
+      "label": "Professional Experience",
+      "color": "#ffc145"
+    },
+    {
+      "id": "campus",
+      "label": "Campus & Community",
+      "color": "#57d98a"
+    },
+    {
+      "id": "education",
+      "label": "Education",
+      "color": "#9b7bff"
+    },
+    {
+      "id": "leadership",
+      "label": "Leadership",
+      "color": "#ff7ac6"
+    },
+    {
+      "id": "personal",
+      "label": "Beyond the Résumé",
+      "color": "#5fe3e0"
+    }
+  ],
   "pins": [
+    {
+      "id": "pin-g9l5vwkrk",
+      "region": "dlpfc",
+      "side": "l",
+      "pos": [
+        -30.5,
+        42.5,
+        25
+      ],
+      "title": "Davenport College Office Aide ",
+      "date": "2026-02",
+      "end": "present",
+      "image": "content/images/img-0239-qfgv.webp",
+      "imageAlt": "",
+      "gallery": [],
+      "panelImage": "",
+      "description": "Manage front desk of office, greeting and managing visitors while staying on top the various tasks that flow through the office. Work on the set-up, execution, and clean-up of many events throughout the entire college.  ",
+      "links": [
+        {
+          "label": "Davenport Office",
+          "url": "https://davenport.yale.edu/profile/george-colin-28",
+          "image": ""
+        }
+      ],
+      "color": "#d74249",
+      "hidden": false,
+      "added": "2026-12-25T05:49:47.552Z",
+      "categories": [
+        "work",
+        "campus"
+      ]
+    },
     {
       "id": "pin-nobre",
       "region": "fef",
@@ -79,7 +148,10 @@ window.SITE_CONTENT = {
       ],
       "color": "#7cc4ff",
       "hidden": false,
-      "added": "2026-11-28T22:00:00.000Z"
+      "added": "2026-11-28T22:00:00.000Z",
+      "categories": [
+        "research"
+      ]
     },
     {
       "id": "pin-hdx",
@@ -97,7 +169,11 @@ window.SITE_CONTENT = {
       "links": [],
       "color": "#2acbb0",
       "hidden": false,
-      "added": "2026-11-28T22:00:00.000Z"
+      "added": "2026-11-28T22:00:00.000Z",
+      "categories": [
+        "research",
+        "work"
+      ]
     },
     {
       "id": "pin-mind",
@@ -112,10 +188,20 @@ window.SITE_CONTENT = {
       "gallery": [],
       "panelImage": "",
       "description": "**MIND Fellow and Researcher** · Medical University of South Carolina, Charleston, SC\n\nAn eight-week fellowship under Dr. Rowland's mentorship: a personal research project plus exploratory shadowing across many neuroscience departments and procedures.\n\nMy project, which is in the publishing process, used a novel combination of white matter metrics derived from MUSC's large database of DTI/DKI scans to build a prognosis tool for glioblastoma (GBM) and earlier grades of the tumor.",
-      "links": [],
-      "color": "#7cc4ff",
+      "links": [
+        {
+          "label": "Instagram",
+          "url": "https://www.instagram.com/p/DbTc_c3jAtS/?img_index=2",
+          "image": ""
+        }
+      ],
+      "color": "#fff47a",
       "hidden": false,
-      "added": "2026-11-28T22:00:00.000Z"
+      "added": "2026-11-28T22:00:00.000Z",
+      "categories": [
+        "medicine",
+        "research"
+      ]
     },
     {
       "id": "pin-strong",
@@ -133,13 +219,21 @@ window.SITE_CONTENT = {
       "links": [],
       "color": "#e55c2e",
       "hidden": false,
-      "added": "2026-11-28T22:00:00.000Z"
+      "added": "2026-11-28T22:00:00.000Z",
+      "categories": [
+        "research",
+        "medicine"
+      ]
     },
     {
       "id": "pin-quraishi",
       "region": "thalamus",
       "side": "l",
-      "pos": null,
+      "pos": [
+        -14.5,
+        -17,
+        17.5
+      ],
       "title": "Yale Neurology: GPD localization",
       "date": "2026-01",
       "end": "2026-06",
@@ -149,9 +243,13 @@ window.SITE_CONTENT = {
       "panelImage": "",
       "description": "**Neurology Student Researcher** · Yale Department of Neurology, New Haven, CT\n\nHeaded a team in Dr. Quraishi's lab, using 10 years of Yale Neurology patients' MRIs and EEGs to do neurocomputational analysis that colocalizes the brain region(s) responsible for GPDs (generalized periodic discharges) that lead to epileptic seizures.",
       "links": [],
-      "color": "#7cc4ff",
+      "color": "#7a7fff",
       "hidden": false,
-      "added": "2026-11-28T22:00:00.000Z"
+      "added": "2026-11-28T22:00:00.000Z",
+      "categories": [
+        "medicine",
+        "research"
+      ]
     },
     {
       "id": "pin-shadowing",
@@ -167,9 +265,12 @@ window.SITE_CONTENT = {
       "panelImage": "",
       "description": "250+ hours of clinical work and shadowing, including 50+ hours in the operating room with VA Charleston's general surgery service and MUSC's pediatric neurosurgery unit.",
       "links": [],
-      "color": "",
+      "color": "#7affa9",
       "hidden": false,
-      "added": "2026-11-28T22:00:00.000Z"
+      "added": "2026-11-28T22:00:00.000Z",
+      "categories": [
+        "medicine"
+      ]
     },
     {
       "id": "pin-cardiac",
@@ -184,10 +285,20 @@ window.SITE_CONTENT = {
       "gallery": [],
       "panelImage": "",
       "description": "**Adult Cardiac Researcher** · Medical University of South Carolina, Charleston, SC\n\nWorked in Dr. Jones's lab, attempting to capture the in vitro acceptance of BMM macrophage EVs into aortic fibroblast cells using fluorescence and confocal microscopy.\n\nWon the VA's **Young Investigator Award** for my presentation at MUSC Research Day.",
-      "links": [],
-      "color": "#7cc4ff",
+      "links": [
+        {
+          "label": "Instagram",
+          "url": "https://www.instagram.com/p/DRM0wMuj5fC/?img_index=2",
+          "image": ""
+        }
+      ],
+      "color": "#fd0808",
       "hidden": false,
-      "added": "2026-11-28T22:00:00.000Z"
+      "added": "2026-11-28T22:00:00.000Z",
+      "categories": [
+        "medicine",
+        "research"
+      ]
     },
     {
       "id": "pin-yhcc",
@@ -209,9 +320,13 @@ window.SITE_CONTENT = {
           "image": ""
         }
       ],
-      "color": "",
+      "color": "#5195cd",
       "hidden": false,
-      "added": "2026-11-28T22:00:00.000Z"
+      "added": "2026-11-28T22:00:00.000Z",
+      "categories": [
+        "leadership",
+        "campus"
+      ]
     },
     {
       "id": "pin-aipolicy",
@@ -226,10 +341,19 @@ window.SITE_CONTENT = {
       "gallery": [],
       "panelImage": "",
       "description": "Weekly discussions on AI policy, where I presented my research on the applications of AI in personalized home healthcare.",
-      "links": [],
-      "color": "",
+      "links": [
+        {
+          "label": "YAIPI",
+          "url": "https://www.yaleaipolicy.org/club-projects/Blog%20Post%20Title%20One-3zaa9-zlxng-5tbym?shem=aimgspe,i3ppal,",
+          "image": ""
+        }
+      ],
+      "color": "#39ea97",
       "hidden": false,
-      "added": "2026-11-28T22:00:00.000Z"
+      "added": "2026-11-28T22:00:00.000Z",
+      "categories": [
+        "campus"
+      ]
     },
     {
       "id": "pin-rta",
@@ -245,9 +369,13 @@ window.SITE_CONTENT = {
       "panelImage": "",
       "description": "**Editor-in-Chief** · RTA Publications, New Haven, CT\n\nManage distribution of physical issues and new staff applications, co-lead creative workshops for upcoming issues, manage a large alumni network, lead the website and social media team, and write, edit and design the print issues.",
       "links": [],
-      "color": "",
+      "color": "#cc0f19",
       "hidden": false,
-      "added": "2026-11-28T22:00:00.000Z"
+      "added": "2026-11-28T22:00:00.000Z",
+      "categories": [
+        "leadership",
+        "campus"
+      ]
     },
     {
       "id": "pin-yale",
@@ -265,7 +393,10 @@ window.SITE_CONTENT = {
       "links": [],
       "color": "#3357e6",
       "hidden": false,
-      "added": "2026-11-28T22:00:00.000Z"
+      "added": "2026-11-28T22:00:00.000Z",
+      "categories": [
+        "education"
+      ]
     },
     {
       "id": "pin-ems",
@@ -283,7 +414,11 @@ window.SITE_CONTENT = {
       "links": [],
       "color": "",
       "hidden": false,
-      "added": "2026-11-28T22:00:00.000Z"
+      "added": "2026-11-28T22:00:00.000Z",
+      "categories": [
+        "medicine",
+        "work"
+      ]
     },
     {
       "id": "pin-output",
@@ -298,10 +433,19 @@ window.SITE_CONTENT = {
       "gallery": [],
       "panelImage": "",
       "description": "**Pediatric Impact Researcher** · Output Sports, Dublin, Ireland\n\nA months-long research project studying the relationship between running-related injuries and mileage in a cohort of 20 male high school runners, using Output Sports' analysis software and a velocity/angle-based sensor.",
-      "links": [],
-      "color": "#7cc4ff",
+      "links": [
+        {
+          "label": "RRI Paper",
+          "url": "content/files/final-version-of-apr-running-related-inj.pdf",
+          "image": ""
+        }
+      ],
+      "color": "#31d377",
       "hidden": false,
-      "added": "2026-11-28T22:00:00.000Z"
+      "added": "2026-11-28T22:00:00.000Z",
+      "categories": [
+        "research"
+      ]
     },
     {
       "id": "pin-amhs",
@@ -323,7 +467,11 @@ window.SITE_CONTENT = {
       "links": [],
       "color": "#1eae3b",
       "hidden": false,
-      "added": "2026-11-28T22:00:00.000Z"
+      "added": "2026-11-28T22:00:00.000Z",
+      "categories": [
+        "education",
+        "leadership"
+      ]
     },
     {
       "id": "pin-skills",
@@ -343,9 +491,13 @@ window.SITE_CONTENT = {
       "panelImage": "",
       "description": "**Programming:** Python (NumPy, PyTorch, scikit-learn, TensorFlow), R, MATLAB (FieldTrip), Bash, Verilog\n\n**Clinical & neuroimaging software:** EPIC, ImageCore, Natus, MRtrix3, FreeSurfer",
       "links": [],
-      "color": "",
+      "color": "#ddb955",
       "hidden": false,
-      "added": "2026-11-28T22:00:00.000Z"
+      "added": "2026-11-28T22:00:00.000Z",
+      "categories": [
+        "research",
+        "education"
+      ]
     },
     {
       "id": "pin-languages",
@@ -367,9 +519,13 @@ window.SITE_CONTENT = {
           "image": ""
         }
       ],
-      "color": "",
+      "color": "#c37aff",
       "hidden": false,
-      "added": "2026-11-28T22:00:00.000Z"
+      "added": "2026-11-28T22:00:00.000Z",
+      "categories": [
+        "personal",
+        "education"
+      ]
     },
     {
       "id": "pin-poetry",
@@ -383,7 +539,7 @@ window.SITE_CONTENT = {
       "imageAlt": "",
       "gallery": [],
       "panelImage": "",
-      "description": "I wrote a 200-page poetry collection entitled: \"What is an Irish Redneck Hooiser\"\n\n\"A Social Neuroscience Analysis of Strava’s Design Features and their Lasting Repercussions\" - May 1st, 2026\n\n\"The Masks We Hide Behind: Distorting Memories for Identity’s Survival in Memento\" - September 17th, 2024\n\n\n\n",
+      "description": "I wrote a 200-page poetry collection.  \n\n\"A Social Neuroscience Analysis of Strava’s Design Features and their Lasting Repercussions\" - May 1st, 2026\n\n\"The Masks We Hide Behind: Distorting Memories for Identity’s Survival in Memento\" - September 17th, 2024\n\n\n\n",
       "links": [
         {
           "label": "Poem Ex.",
@@ -401,9 +557,12 @@ window.SITE_CONTENT = {
           "image": ""
         }
       ],
-      "color": "",
+      "color": "#b39b00",
       "hidden": false,
-      "added": "2026-11-28T22:00:00.000Z"
+      "added": "2026-11-28T22:00:00.000Z",
+      "categories": [
+        "personal"
+      ]
     },
     {
       "id": "pin-running",
@@ -425,9 +584,13 @@ window.SITE_CONTENT = {
           "image": ""
         }
       ],
-      "color": "",
+      "color": "#ff7300",
       "hidden": false,
-      "added": "2026-11-28T22:00:00.000Z"
+      "added": "2026-11-28T22:00:00.000Z",
+      "categories": [
+        "personal",
+        "campus"
+      ]
     },
     {
       "id": "pin-travel",
@@ -445,29 +608,10 @@ window.SITE_CONTENT = {
       "links": [],
       "color": "",
       "hidden": false,
-      "added": "2026-11-28T22:00:00.000Z"
-    },
-    {
-      "id": "pin-davenport",
-      "region": "sma",
-      "side": "l",
-      "pos": [
-        -8.2,
-        -0.8,
-        115.75
-      ],
-      "title": "Davenport College Office Aide",
-      "date": "2026-02",
-      "end": "present",
-      "image": "",
-      "imageAlt": "",
-      "gallery": [],
-      "panelImage": "",
-      "description": "**Office Aide** · Davenport College Office, New Haven, CT\n\nManage the office's front desk, greeting and managing visitors while staying on top of the tasks that flow through the office. Help set up, run and clean up events throughout the college.",
-      "links": [],
-      "color": "",
-      "hidden": true,
-      "added": "2026-11-28T22:00:00.000Z"
+      "added": "2026-11-28T22:00:00.000Z",
+      "categories": [
+        "personal"
+      ]
     },
     {
       "id": "pin-kingstreet",
@@ -485,7 +629,10 @@ window.SITE_CONTENT = {
       "links": [],
       "color": "",
       "hidden": true,
-      "added": "2026-11-28T22:00:00.000Z"
+      "added": "2026-11-28T22:00:00.000Z",
+      "categories": [
+        "work"
+      ]
     },
     {
       "id": "pin-bluesky",
@@ -503,7 +650,10 @@ window.SITE_CONTENT = {
       "links": [],
       "color": "",
       "hidden": true,
-      "added": "2026-11-28T22:00:00.000Z"
+      "added": "2026-11-28T22:00:00.000Z",
+      "categories": [
+        "work"
+      ]
     },
     {
       "id": "pin-service",
@@ -521,7 +671,10 @@ window.SITE_CONTENT = {
       "links": [],
       "color": "",
       "hidden": true,
-      "added": "2026-11-28T22:00:00.000Z"
+      "added": "2026-11-28T22:00:00.000Z",
+      "categories": [
+        "campus"
+      ]
     },
     {
       "id": "pin-music",
@@ -539,7 +692,10 @@ window.SITE_CONTENT = {
       "links": [],
       "color": "",
       "hidden": true,
-      "added": "2026-11-28T22:00:00.000Z"
+      "added": "2026-11-28T22:00:00.000Z",
+      "categories": [
+        "personal"
+      ]
     },
     {
       "id": "pin-future",
@@ -557,9 +713,13 @@ window.SITE_CONTENT = {
       "links": [],
       "color": "",
       "hidden": true,
-      "added": "2026-11-28T22:00:00.000Z"
+      "added": "2026-11-28T22:00:00.000Z",
+      "categories": [
+        "medicine"
+      ]
     }
   ],
+  "connections": [],
   "links": [
     {
       "id": "link-linkedin",
