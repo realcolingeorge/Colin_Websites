@@ -103,9 +103,9 @@ window.SITE_CONTENT = {
       "region": "sma",
       "side": "r",
       "pos": [
-        13,
+        18,
         23,
-        72
+        59.5
       ],
       "title": "Intermural Athlete ",
       "date": "2024-08",
