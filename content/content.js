@@ -41,7 +41,11 @@ window.SITE_CONTENT = {
     "parallax": true,
     "pinPulse": true,
     "xray": true,
-    "pinSize": 1
+    "pinSize": 1,
+    "interior": "3d",
+    "interiorRelief": 1,
+    "pinColors": "category",
+    "catKey": true
   },
   "scan": {
     "axis": "axial",
@@ -49,9 +53,9 @@ window.SITE_CONTENT = {
     "length": "medium"
   },
   "announce": {
-    "enabled": false,
-    "itemId": "pin-g9l5vwkrk",
-    "at": "2026-12-25T05:51:31.319Z",
+    "enabled": true,
+    "itemId": "pin-h4t4k1ayz",
+    "at": "2026-12-28T02:33:07.800Z",
     "sweep": true,
     "days": 45,
     "label": "New"
@@ -94,6 +98,72 @@ window.SITE_CONTENT = {
     }
   ],
   "pins": [
+    {
+      "id": "pin-xs9j8tgdn",
+      "region": "sma",
+      "side": "r",
+      "pos": [
+        13,
+        23,
+        72
+      ],
+      "title": "Intermural Athlete ",
+      "date": "2024-08",
+      "end": "present",
+      "image": "content/images/dodgeball-494g.webp",
+      "imageAlt": "",
+      "gallery": [],
+      "panelImage": "",
+      "description": "Vital part of Davenport's back to back IM dodgeball championship wins. Also compete in basketball,  soccer, and cross-country. ",
+      "links": [],
+      "color": "",
+      "categories": [
+        "campus"
+      ],
+      "hidden": false,
+      "added": "2026-12-28T02:35:38.603Z"
+    },
+    {
+      "id": "pin-h4t4k1ayz",
+      "region": "dlpfc",
+      "side": "r",
+      "pos": [
+        48.2,
+        27,
+        40
+      ],
+      "title": "Games",
+      "date": "",
+      "end": "",
+      "image": "content/images/screenshot-2026-12-27-at-8-18-17-pm-mp36.webp",
+      "imageAlt": "",
+      "gallery": [],
+      "panelImage": "",
+      "description": "I absolutely love making games for friends and family! Great for personalizing Christmas gifts. Linked are some of my favorites. ",
+      "links": [
+        {
+          "label": "Risk",
+          "url": "https://github.com/realcolingeorge",
+          "image": ""
+        },
+        {
+          "label": "Oreagon Trail",
+          "url": "https://realcolingeorge.github.io/bbp-christmas/",
+          "image": ""
+        },
+        {
+          "label": "Suite Olympics",
+          "url": "https://suite-baby-boy-xmas-surprise.colin-george.workers.dev/",
+          "image": ""
+        }
+      ],
+      "color": "",
+      "categories": [
+        "personal"
+      ],
+      "hidden": false,
+      "added": "2026-12-28T01:10:46.091Z"
+    },
     {
       "id": "pin-g9l5vwkrk",
       "region": "dlpfc",
@@ -230,14 +300,14 @@ window.SITE_CONTENT = {
       "region": "thalamus",
       "side": "l",
       "pos": [
-        -14.5,
+        23,
         -17,
         17.5
       ],
       "title": "Yale Neurology: GPD localization",
       "date": "2026-01",
       "end": "2026-06",
-      "image": "",
+      "image": "content/images/thumbnail-000001-wpo2.webp",
       "imageAlt": "",
       "gallery": [],
       "panelImage": "",
@@ -428,7 +498,7 @@ window.SITE_CONTENT = {
       "title": "Output Sports: Pediatric Impact Research",
       "date": "2023-09",
       "end": "2024-04",
-      "image": "",
+      "image": "content/images/6453705da5dfc95c2bb475f6-18-svx2.webp",
       "imageAlt": "",
       "gallery": [],
       "panelImage": "",
@@ -719,7 +789,6 @@ window.SITE_CONTENT = {
       ]
     }
   ],
-  "connections": [],
   "links": [
     {
       "id": "link-linkedin",
@@ -748,6 +817,20 @@ window.SITE_CONTENT = {
       "url": "content/files/colin-george-s-resume.pdf",
       "image": "content/images/screenshot-2026-12-07-at-3-25-28-pm-68k3.webp",
       "caption": "Resume (PDF)"
+    },
+    {
+      "id": "link-crpuj9x17",
+      "label": "Instagram",
+      "url": "https://www.instagram.com/realcolincgeorge/",
+      "image": "content/images/screenshot-2026-12-27-at-7-31-00-pm-ticm.webp",
+      "caption": ""
+    },
+    {
+      "id": "link-cf30prjlx",
+      "label": "GitHub",
+      "url": "https://github.com/realcolingeorge",
+      "image": "content/images/screenshot-2026-12-27-at-7-45-40-pm-0w6c.webp",
+      "caption": ""
     }
   ]
 };
